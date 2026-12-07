@@ -659,11 +659,13 @@ python3 collaboration/demo.py --output /tmp/ans-collaboration-demo
 源代码测试需要CI指定的jsonschema测试依赖；目标项目运行工具本身仍只依赖Python标准库。
 demo真实执行SQLite和测试，但Agent回执为fixture：AT-001为NOT_RUN，发布检查应拒绝。
 正式记录应分别报告：框架自检、隔离业务测试、独立runtime_session协作、
-人工业务验收及V1.4发布状态。Token未覆盖交接复核等全部执行时，总成本仍为unknown。
+人工业务验收及V1.4发布状态。Token 尚未完整覆盖失败、协调器、宿主及原生子 Agent；已知任务和 Review 小计不构成端到端总成本，总量仍为 unknown。
 
 ---
 
 ## D. 跨项目 Lead（规划与研发闭环候选）
+
+2026-12-07 的 [正式评审推进记录](docs/iterations/DRAFT-READINESS-20261207.md) 汇总 #17–#28、已有页面取证和集成验证。候选入口为 `integration/draft-ready-20261207`；读取实际 SHA 与该提交 CI 后使用。PR Ready、main 合并和真实宿主验收分别记录。
 
 [专业 Agent 基线](docs/professional-agent-baselines.md) 为现有八个专业角色接入共同要求与专业方法，继续复用前端/DBA Skill；包含外部候选来源、项目实例化与验收边界。方法按当前任务使用，默认六角色与 opt-in Sprint 的选择策略保持原样。
 
@@ -1744,5 +1746,7 @@ writing, that `--apply` changes only unedited files, and that `--mark-merged` an
 `--base` record baselines.
 
 ## Codex list-page contract
+
+已有页面改造先在现有前端工作单运行只读取证，绑定项目主题、复用组件和浮层边界，再以同一路由的浏览器行为回验。[接入命令与工作单字段](docs-codex-list-contract.md#已有页面改造前取证)
 
 [Codex 列表页规范及真实验收接入](docs-codex-list-contract.md) defines the approved search/table/pagination layout and final three audit/action columns. Native discovery and evidence binding are provided; business-page CI and required branch checks remain explicit project integrations.

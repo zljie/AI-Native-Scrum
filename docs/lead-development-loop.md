@@ -100,7 +100,7 @@ python3 collaboration/v15_controller.py --root /absolute/authorized-project plan
   --policy schema/collaboration/sprint/policy.json
 ```
 
-以上文件名是接口示例。选择真实未使用的输出位置，重复创建会拒绝覆盖；run_id 来自实际请求。创建计划不是“所有角色已启动”。若项目要求 [INIT-S2 准入（PR #24）](https://github.com/zljie/AI-Native-Scrum/blob/c1699fc2753c6d43eba5d27631b928971276562c/docs/iterations/PROJECT-AGENT-INITIALIZATION-S2.md)，将同版 registry/policy/context 和已复核角色资料交给其实际入口，不能先用普通 plan 绕过。该候选未包含在本分支，需单独核验可用性。
+以上文件名是接口示例。选择真实未使用的输出位置，重复创建会拒绝覆盖；run_id 来自实际请求。创建计划不是“所有角色已启动”。若项目要求 [INIT-S2 准入](iterations/PROJECT-AGENT-INITIALIZATION-S2.md)，将同版 registry/policy/context 和已复核角色资料交给其实际入口，不能先用普通 plan 绕过。2026-12-07 集成候选已包含该源码；准入仍须显式调用，默认 Bootstrap 和普通 plan 不自动启用。集成与评审状态见 [推进记录](iterations/DRAFT-READINESS-20261207.md)。
 
 ### 4.3 执行入口的真实限制
 

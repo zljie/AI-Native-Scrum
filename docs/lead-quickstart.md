@@ -2,7 +2,7 @@
 
 `ans-lead` 是主聊天的协作入口。默认使用规划模式：你在本地 Codexhost 打开一个已有项目、提出目标，Lead 组织导演、产品和技术架构的真实独立会话，回收后交付首轮计划。明确要求推进研发时，按已有授权进入交付合同；继续原迭代时先核对并恢复原任务。
 
-**交付状态：规划与研发闭环候选。** 源码在本仓库 `skills/ans-lead/`；本指南同时提供未合并候选的获取方式。合并状态以 GitHub PR 为准，目录存在于候选分支不表示已经进入 main。真实本地宿主验收见最后一节。
+**交付状态：规划与研发闭环的集成评审候选。** 源码在本仓库 `skills/ans-lead/`；本指南提供 `integration/draft-ready-20261207` 的获取方式，包含 #17–#28 的研发资产和已有页面改造前取证。具体提交、测试与限制见 [正式评审推进记录](iterations/DRAFT-READINESS-20261207.md)。合并状态以 GitHub PR 为准，Ready for review 不代表已经进入 main 或发布。真实本地宿主验收见最后一节。
 
 完整研发链路的源码接入见 [研发闭环指南](lead-development-loop.md)。当前 Codexhost 独立线程尚未接入 ANS Engine 的真实执行入口，选择交付模式时会明确保留这个阻塞；安装 Skill 不能消除适配、权限与真实验收缺口。
 
@@ -35,12 +35,12 @@
 需要 Git；下列命令在 macOS/Linux shell 或 PowerShell 中均可获取源码。请选择业务项目以外的目录，目标 `AI-Native-Scrum-lead` 必须尚不存在：
 
 ```sh
-git clone --branch feat/ans-professional-agent-baselines-20261126 --single-branch --depth 1 https://github.com/zljie/AI-Native-Scrum.git AI-Native-Scrum-lead
+git clone --branch integration/draft-ready-20261207 --single-branch --depth 1 https://github.com/zljie/AI-Native-Scrum.git AI-Native-Scrum-lead
 git -C AI-Native-Scrum-lead rev-parse HEAD
 git -C AI-Native-Scrum-lead status --short
 ```
 
-记录输出的实际提交 SHA，检查该提交的 PR 差异与 CI。后续安装只读取这份已固定的本地 checkout，不再次混合下载移动分支中的单个文件。若候选分支已删除，先在 GitHub 找到已审阅且包含 `skills/ans-lead/SKILL.md` 的提交并检出；不要直接假定旧 main 已包含它。
+记录输出的实际提交 SHA，检查该提交的 PR 差异与 CI。后续安装只读取这份已固定的本地 checkout，不再次混合下载移动分支中的单个文件。若候选分支已删除，先在 GitHub 找到已审阅且包含 `skills/ans-lead/SKILL.md` 的提交并检出；不要直接假定旧 main 已包含它。集成候选包含 INIT-S2 源码和 Sprint 资产，但仍须显式调用各自入口；默认 Bootstrap 和仅复制 Lead 不会自动启用项目初始化准入或八角色 Sprint。
 
 审阅 `skills/ans-lead/SKILL.md` 与 `references/`。若已有本仓库 checkout，可使用其中已核实的候选提交，不必再次 clone。不要在此步骤运行初始化器或安装宿主。
 

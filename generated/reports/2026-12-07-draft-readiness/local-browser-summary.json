@@ -1,0 +1,37 @@
+{
+  "scope": "isolated codex-list-contract fixture, not authenticated host or business acceptance",
+  "source_head_at_check": "4c3f83ac8a24f8421142433165029f8b6cbb3054",
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "playwright": "1.64.1",
+  "npm_ci": {
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "npm-ci.log"
+  },
+  "browser_install": {
+    "status": "BLOCKED",
+    "exit_code": 1,
+    "reason": "cdn.playwright.dev Chrome for Testing 156.0.8078.4 v1248 returned HTTP 403 Site Unavailable",
+    "log": "browser-install.log"
+  },
+  "system_browser": {
+    "status": "UNAVAILABLE",
+    "exit_code": 127,
+    "reason": "/usr/bin/chromium wrapper cannot find /usr/lib/chromium/chromium"
+  },
+  "test_collection": {
+    "status": "PASS",
+    "command": "npm test -- --list",
+    "log": "test-list.log"
+  },
+  "browser_acceptance": {
+    "full_13_tests": "NOT_RUN",
+    "clip_actual_pointer_failure": "NOT_RUN",
+    "mask_actual_pointer_failure": "NOT_RUN",
+    "fixed_same_command": "NOT_RUN"
+  },
+  "source_diff": "",
+  "changed_permissions": false,
+  "changed_lockfile": false
+}

@@ -1,0 +1,15 @@
+{
+  "core_tested_commit": "111a5c609fd432c1713655b1728ddaa3ed957669",
+  "scope": "source review and local framework tests; not authenticated-host acceptance",
+  "sha256": {
+    "collaboration/agent_collaboration.py": "47cbea54f612223c32350a3919a702ab85853176738ed1e5ef63e686b7a7d4f8",
+    "collaboration/v15_activation.py": "52378ecab2d63ca16697128e535f4f514b5fb1e3d9984c571f0a15c0310801ec",
+    "collaboration/v15_graph.py": "a59cff981482a9120305268ad2fad3992c762190f82b190bf0db82d3e1455af5",
+    "collaboration/test_context_budget.py": "c9dc8441f8c78398f46573d97ac924eb0e9d97f67d81ac0e0508182ed48c5d3a",
+    "collaboration/test_project_agent_admission.py": "c36e03b5ee40e60a1356a3b8c78e52d50ec1b4e4bb7aa537a66fd1f52bebd3c0",
+    "collaboration/test_v15_coordination.py": "aecad783dd5d0537fbe781489c1236ee5da0d5b3d4f81822a0d022182f1b0f15",
+    ".github/workflows/framework-quality.yml": "b4139d7b6984667105730519acd5a7afe7fa27a43edce0163815636a46c515a3",
+    "scripts/check_ui_negative_evidence.py": "c2c671481b90b044c06491190784997c78bafeb27392ffed349a01d9a2450e69",
+    "initdir.sh": "1d37f0e66d51c2db4aafedbfe8ec8ce12fc93c47f49ec91442e0405dece07d0b"
+  }
+}

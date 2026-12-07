@@ -1,0 +1,179 @@
+{
+  "browser": "Chromium 158.0.8127.0",
+  "runner": "Playwright 1.64.1",
+  "node": "24.22.3",
+  "type": "isolated file:// fixture",
+  "command": "npm test -- tests/retrofit.spec.cjs",
+  "variants": {
+    "clip": {
+      "exitCode": 1,
+      "observations": [
+        {
+          "test": "existing list with form at 1280",
+          "outcome": "failed",
+          "pointer": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "x": 531,
+            "y": 555.5,
+            "scrollBottom": 470,
+            "dialogBottom": 538,
+            "receivesPointer": false,
+            "hit": "report-dialog",
+            "host": "dialog-scroll",
+            "parentOverflow": "auto",
+            "modal": true,
+            "theme": "#2563eb",
+            "selected": "请选择"
+          }
+        },
+        {
+          "test": "existing list with form at 390",
+          "outcome": "failed",
+          "pointer": {
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "x": 100,
+            "y": 577.5,
+            "scrollBottom": 492,
+            "dialogBottom": 560,
+            "receivesPointer": false,
+            "hit": "report-dialog",
+            "host": "dialog-scroll",
+            "parentOverflow": "auto",
+            "modal": true,
+            "theme": "#2563eb",
+            "selected": "请选择"
+          }
+        }
+      ]
+    },
+    "mask": {
+      "exitCode": 1,
+      "observations": [
+        {
+          "test": "existing list with form at 1280",
+          "outcome": "failed",
+          "pointer": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "x": 531,
+            "y": 555.5,
+            "scrollBottom": 470,
+            "dialogBottom": 538,
+            "receivesPointer": false,
+            "hit": "report-dialog",
+            "host": "MAIN",
+            "parentOverflow": "visible",
+            "modal": false,
+            "theme": "#2563eb",
+            "selected": "请选择"
+          }
+        },
+        {
+          "test": "existing list with form at 390",
+          "outcome": "failed",
+          "pointer": {
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "x": 100,
+            "y": 577.5,
+            "scrollBottom": 492,
+            "dialogBottom": 560,
+            "receivesPointer": false,
+            "hit": "report-dialog",
+            "host": "MAIN",
+            "parentOverflow": "visible",
+            "modal": false,
+            "theme": "#2563eb",
+            "selected": "请选择"
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "exitCode": 0,
+      "observations": [
+        {
+          "test": "existing list with form at 1280",
+          "outcome": "passed",
+          "pointer": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "x": 531,
+            "y": 555.5,
+            "scrollBottom": 470,
+            "dialogBottom": 538,
+            "receivesPointer": true,
+            "hit": "BUTTON",
+            "host": "dialog-portal",
+            "parentOverflow": "visible",
+            "modal": true,
+            "theme": "#2563eb",
+            "selected": "归档"
+          }
+        },
+        {
+          "test": "existing list with form at 390",
+          "outcome": "passed",
+          "pointer": {
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "x": 100,
+            "y": 577.5,
+            "scrollBottom": 492,
+            "dialogBottom": 560,
+            "receivesPointer": true,
+            "hit": "BUTTON",
+            "host": "dialog-portal",
+            "parentOverflow": "visible",
+            "modal": true,
+            "theme": "#2563eb",
+            "selected": "归档"
+          }
+        }
+      ]
+    }
+  },
+  "before-result": {
+    "sha256": "5450709a98782c6add33f035800e6bcecf4008a15402ea1fd2a5d2b99c49abb0",
+    "result": "passed",
+    "passed": 2,
+    "total": 2,
+    "pages": [
+      "demo-list",
+      "archive-list"
+    ]
+  },
+  "after-result": {
+    "sha256": "bb8b33005dd06c7bfe0d1a740f3cfee9318a0ea3d8fa9f9c8d1efdbd4b2df5cd",
+    "result": "passed",
+    "passed": 2,
+    "total": 2,
+    "pages": [
+      "demo-list",
+      "archive-list"
+    ]
+  },
+  "contract-result": {
+    "sha256": "ce5b00f8cf7840f2a586540eac6263ed596f00f1878e58761bc8b54f0cc049a7",
+    "result": "passed",
+    "passed": 13,
+    "total": 13,
+    "pages": [
+      "demo-list"
+    ]
+  }
+}

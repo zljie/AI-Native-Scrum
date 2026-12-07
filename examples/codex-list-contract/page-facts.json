@@ -1,0 +1,113 @@
+{
+  "pageId": "demo-list",
+  "route": "file:///example/index.html?list=reports",
+  "referencePageId": "archive-list",
+  "referenceAcceptance": {
+    "path": "example/fixture-reference.md",
+    "quote": "本样板选用 file:///example/index.html?list=archive 作为报告列表的同布局工程参考。"
+  },
+  "facts": {
+    "theme": {
+      "value": "报告主题在 main 内定义，键盘焦点使用该主题的 focus-ring。",
+      "refs": [
+        {
+          "path": "example/index.html",
+          "quote": "<main data-theme=\"reports\">"
+        },
+        {
+          "path": "example/list-theme.css",
+          "quote": "--focus-ring: #2563eb;"
+        }
+      ]
+    },
+    "components": [
+      {
+        "value": "复用已登记页面的列表渲染函数。",
+        "refs": [
+          {
+            "path": "example/index.html",
+            "quote": "function render(){"
+          }
+        ]
+      },
+      {
+        "value": "复用参考页的原生模态容器和关闭操作。",
+        "refs": [
+          {
+            "path": "example/index.html",
+            "quote": "detailDialog.showModal();"
+          },
+          {
+            "path": "example/index.html",
+            "quote": "detailDialog.close();"
+          }
+        ]
+      }
+    ],
+    "formContainer": {
+      "value": "新增表单使用与详情同一原生 dialog 的内容区域。",
+      "refs": [
+        {
+          "path": "example/index.html",
+          "quote": "<dialog id=\"report-dialog\""
+        },
+        {
+          "path": "example/index.html",
+          "quote": "<div class=\"dialog-scroll\">"
+        }
+      ]
+    },
+    "portal": {
+      "value": "项目提供同一 dialog 内、滚动内容区外的 dialog-portal 作为挂载位置。",
+      "refs": [
+        {
+          "path": "example/index.html",
+          "quote": "<div class=\"dialog-portal\"></div>"
+        },
+        {
+          "path": "example/list-theme.css",
+          "quote": ".dialog-portal { position: absolute;"
+        }
+      ]
+    },
+    "themeInheritance": {
+      "value": "该挂载点是主题 main 内 dialog 的后代，沿原 DOM 继承变量。",
+      "refs": [
+        {
+          "path": "example/index.html",
+          "quote": "<main data-theme=\"reports\">"
+        },
+        {
+          "path": "example/list-theme.css",
+          "quote": "background: var(--panel-background);"
+        }
+      ]
+    },
+    "scrollClip": {
+      "value": "dialog-scroll 自身滚动且限高；按钮的弹层应挂到同级 Portal。",
+      "refs": [
+        {
+          "path": "example/list-theme.css",
+          "quote": ".dialog-scroll { overflow: auto; max-height: 150px;"
+        },
+        {
+          "path": "example/index.html",
+          "quote": "<div class=\"dialog-portal\"></div>"
+        }
+      ]
+    },
+    "stacking": {
+      "value": "showModal 将 dialog 放进浏览器顶层；菜单应与其内容同层，页面级挂载会落在遮罩之后。",
+      "refs": [
+        {
+          "path": "example/index.html",
+          "quote": "detailDialog.showModal();"
+        },
+        {
+          "path": "example/list-theme.css",
+          "quote": "#report-dialog::backdrop"
+        }
+      ]
+    }
+  }
+}

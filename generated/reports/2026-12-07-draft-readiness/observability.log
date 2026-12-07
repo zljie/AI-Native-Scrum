@@ -1,0 +1,64 @@
+test_managed_section_idempotent (test_embed.EmbedTests.test_managed_section_idempotent) ... ok
+test_managed_section_preserves_user_content (test_embed.EmbedTests.test_managed_section_preserves_user_content) ... ok
+test_ownership_registration_idempotent (test_embed.EmbedTests.test_ownership_registration_idempotent) ... ok
+test_replacement_refuses_unknown_source (test_embed.EmbedTests.test_replacement_refuses_unknown_source) ... ok
+test_runner_adapter_is_narrow_and_idempotent (test_embed.EmbedTests.test_runner_adapter_is_narrow_and_idempotent) ... ok
+test_duration_excludes_dry_runs (test_observability.AddedBoundaryTests.test_duration_excludes_dry_runs) ... ok
+test_route_and_gate_record_checks_not_acceptance (test_observability.AddedBoundaryTests.test_route_and_gate_record_checks_not_acceptance) ... ok
+test_trace_filter_is_explicit_and_fixture_excluded (test_observability.AddedBoundaryTests.test_trace_filter_is_explicit_and_fixture_excluded) ... ok
+test_claude_skill_call_not_guidance_success (test_observability.LocalTests.test_claude_skill_call_not_guidance_success) ... ok
+test_cli_role_without_hooks_has_unknown_participation (test_observability.LocalTests.test_cli_role_without_hooks_has_unknown_participation) ... ok
+test_codex_file_read_does_not_prove_skill_execution (test_observability.LocalTests.test_codex_file_read_does_not_prove_skill_execution) ... ok
+test_comparison_rejects_missing_evidence (test_observability.LocalTests.test_comparison_rejects_missing_evidence) ... ok
+test_comparison_rejects_missing_variant (test_observability.LocalTests.test_comparison_rejects_missing_variant) ... ok
+test_comparison_rejects_mixed_models (test_observability.LocalTests.test_comparison_rejects_mixed_models) ... ok
+test_comparison_rejects_reused_trace (test_observability.LocalTests.test_comparison_rejects_reused_trace) ... ok
+test_concurrent_atomic_events (test_observability.LocalTests.test_concurrent_atomic_events) ... ok
+test_corrupt_event_visible_not_silent (test_observability.LocalTests.test_corrupt_event_visible_not_silent) ... ok
+test_disabled_is_noop (test_observability.LocalTests.test_disabled_is_noop) ... ok
+test_duplicate_tool_hook_does_not_inflate_skill_invocations (test_observability.LocalTests.test_duplicate_tool_hook_does_not_inflate_skill_invocations) ... ok
+test_event_schema_and_fingerprints (test_observability.LocalTests.test_event_schema_and_fingerprints) ... ok
+test_export_no_overwrite_no_escape_and_safe_html (test_observability.LocalTests.test_export_no_overwrite_no_escape_and_safe_html) ... ok
+test_failed_run_is_included_in_cost (test_observability.LocalTests.test_failed_run_is_included_in_cost) ... ok
+test_fake_native_source_rejected (test_observability.LocalTests.test_fake_native_source_rejected) ... ok
+test_filename_identity_mismatch_rejected (test_observability.LocalTests.test_filename_identity_mismatch_rejected) ... ok
+test_fixture_excluded_by_default (test_observability.LocalTests.test_fixture_excluded_by_default) ... ok
+test_fixture_is_never_real_benchmark_by_default (test_observability.LocalTests.test_fixture_is_never_real_benchmark_by_default) ... ok
+test_hook_handler_failure_is_nonblocking (test_observability.LocalTests.test_hook_handler_failure_is_nonblocking) ... ok
+test_hooks_merge_idempotent_preserves_existing (test_observability.LocalTests.test_hooks_merge_idempotent_preserves_existing) ... ok
+test_killed_run_not_a_complete_total (test_observability.LocalTests.test_killed_run_not_a_complete_total) ... ok
+test_missing_one_run_usage_invalidates_global_total (test_observability.LocalTests.test_missing_one_run_usage_invalidates_global_total) ... ok
+test_native_hook_ids_hashed_no_content (test_observability.LocalTests.test_native_hook_ids_hashed_no_content) ... ok
+test_optin_private_and_disable_preserves (test_observability.LocalTests.test_optin_private_and_disable_preserves) ... ok
+test_paired_compare_descriptive_metrics (test_observability.LocalTests.test_paired_compare_descriptive_metrics) ... ok
+test_path_traversal_rejected (test_observability.LocalTests.test_path_traversal_rejected) ... ok
+test_prune_default_no_delete (test_observability.LocalTests.test_prune_default_no_delete) ... ok
+test_runner_dry_run_stays_dry (test_observability.LocalTests.test_runner_dry_run_stays_dry) ... ok
+test_runner_real_process_boundary_fixture (test_observability.LocalTests.test_runner_real_process_boundary_fixture) ... ok
+test_runner_timeout_usage_unknown (test_observability.LocalTests.test_runner_timeout_usage_unknown) ... ok
+test_runner_validation_still_denies (test_observability.LocalTests.test_runner_validation_still_denies) ... ok
+test_symlink_escape_rejected (test_observability.LocalTests.test_symlink_escape_rejected) ... ok
+test_unknown_fields_rejected (test_observability.LocalTests.test_unknown_fields_rejected) ... ok
+test_unknown_not_zero_without_data (test_observability.LocalTests.test_unknown_not_zero_without_data) ... ok
+test_usage_run_total_and_hook_not_double_counted (test_observability.LocalTests.test_usage_run_total_and_hook_not_double_counted) ... ok
+test_ambiguous_claude_terminal (test_observability.UsageTests.test_ambiguous_claude_terminal) ... ok
+test_cache_exceeding_input_rejected (test_observability.UsageTests.test_cache_exceeding_input_rejected) ... ok
+test_claude_cache_normalization (test_observability.UsageTests.test_claude_cache_normalization) ... ok
+test_claude_does_not_add_assistant_usage (test_observability.UsageTests.test_claude_does_not_add_assistant_usage) ... ok
+test_claude_missing_cache_is_unknown (test_observability.UsageTests.test_claude_missing_cache_is_unknown) ... ok
+test_codex_cache_not_added_twice (test_observability.UsageTests.test_codex_cache_not_added_twice) ... ok
+test_error_preserves_unknown_total (test_observability.UsageTests.test_error_preserves_unknown_total) ... ok
+test_malformed_stream_is_not_complete (test_observability.UsageTests.test_malformed_stream_is_not_complete) ... ok
+test_multiple_codex_turns_sum (test_observability.UsageTests.test_multiple_codex_turns_sum) ... ok
+test_negative_and_boolean_usage_rejected (test_observability.UsageTests.test_negative_and_boolean_usage_rejected) ... ok
+test_no_terminal_is_unknown (test_observability.UsageTests.test_no_terminal_is_unknown) ... ok
+test_zero_is_a_valid_measurement (test_observability.UsageTests.test_zero_is_a_valid_measurement) ... ok
+test_actual_runner_fixture_and_authorization_preserved (test_target_integration.TargetIntegration.test_actual_runner_fixture_and_authorization_preserved) ... skipped 'requires actual repository bootstrap (enabled in CI)'
+test_hook_from_config_runs_in_nested_non_git_directory (test_target_integration.TargetIntegration.test_hook_from_config_runs_in_nested_non_git_directory) ... skipped 'requires actual repository bootstrap (enabled in CI)'
+test_selfcontained_disabled_and_sources_in_sync (test_target_integration.TargetIntegration.test_selfcontained_disabled_and_sources_in_sync) ... skipped 'requires actual repository bootstrap (enabled in CI)'
+test_v12_upgrade_preserves_business_and_local_rules (test_target_integration.TargetIntegration.test_v12_upgrade_preserves_business_and_local_rules) ... skipped 'requires actual repository bootstrap (enabled in CI)'
+
+----------------------------------------------------------------------
+Ran 59 tests in 0.321s
+
+OK (skipped=4)

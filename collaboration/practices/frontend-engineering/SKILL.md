@@ -8,6 +8,12 @@ Read `.ai/skills/professional-baseline/SKILL.md` and the Developer's `software-e
 
 Apply only for frontend or interaction work; for unrelated tasks report NOT_APPLICABLE. Read actual project frontend standards, UI/UX handoff, API/SDD, component inventory, tokens, routes and tests. Bind current source paths and versions. Unknown or conflicting standards are gaps for Lead, not permission to invent them.
 
+## Before changing an existing page
+
+On the frontend work order, mark the canonical Task frontmatter with `existing_page_id: <registered-id>` and identify a separately browser-tested reference on the same layout. Read their source revision, theme entry, reused components, form container, Portal mount, inherited theme, clipping ancestors and stacking contexts. Link each observation to its project source. Inspect the unchanged page and save the real runner's before-change report and snapshot.
+
+Run `.ai/tools/check_ui_contracts.py preflight` with the current task, Project Context Pack and page facts. Attach its JSON card to the work order as `existing_page`. Resolve each critical item listed under `missing` before implementation. Preserve the original card for comparison. At independent review, use pointer/keyboard interaction and the original layout on desktop and narrow viewports to verify the change. See the tool's `--help` and the project's `frontend-list-contract` for the entry points.
+
 ## Model before implementation
 Translate the accepted user scenario into Page → Layout → Region → Component → Action → API → State/Feedback. Select the project-supported list, detail, form, workflow, dashboard, workspace or configuration pattern based on actor, goal, domain data and permissions. Separate action intent from triggers (button, shortcut, menu); map input, validation, permission, API, state change and feedback. Reuse the project's DSL when present; a lightweight mapping is sufficient otherwise. Do not create a competing DSL.
 

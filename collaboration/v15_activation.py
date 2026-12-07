@@ -14,7 +14,9 @@ from pathlib import Path
 import sys
 
 from project_context import safe_path, validate as check_pack, ContextError, CATEGORIES
-from agent_collaboration import Fault, read, validate_registry, identifier, require, file_hash
+from agent_collaboration import (Fault, checked_page_inputs, require_task_page, read,
+                                 validate_registry, identifier, require, file_hash,
+                                 initial_packet_refs, packet_documents)
 
 SCHEMA = "activation-request/v1"
 SOURCE_CATEGORIES = {
@@ -66,6 +68,7 @@ def validate_impact_review(root: Path, req: dict, signals: list, evidence: dict)
                 len(decision["rationale"].strip()) >= 24, "IMPACT_REVIEW_RATIONALE")
         refs = decision["evidence_refs"]
         require(isinstance(refs, list) and
+                all(isinstance(ref, str) and bool(ref) for ref in refs) and
                 len(refs) == len(set(refs)) and
                 set(refs) == set(evidence[signal]), "IMPACT_REVIEW_EVIDENCE")
         for path in refs:
@@ -81,7 +84,7 @@ def activation(root: Path, request_ref: str,
                  "authorization_ref", "sample_kind", "context_pack_ref",
                  "signals", "signal_evidence", "scopes"}
     require(isinstance(req, dict) and mandatory <= set(req) and
-            set(req) <= mandatory | {"verification", "impact_review_ref"}, "ACTIVATION_FIELDS")
+            set(req) <= mandatory | {"verification", "impact_review_ref", "existing_page"}, "ACTIVATION_FIELDS")
     require(req["schema"] == SCHEMA, "ACTIVATION_SCHEMA")
     identifier(req["run_id"])
     require(req["sample_kind"] in ("real", "fixture"), "SAMPLE_KIND")
@@ -98,7 +101,9 @@ def activation(root: Path, request_ref: str,
     roles, steps = validate_registry(registry, policy)
     valid = set(policy["signals"])
     signals = req["signals"]
-    require(isinstance(signals, list) and bool(signals) and len(signals) == len(set(signals)), "SIGNALS_INVALID")
+    require(isinstance(signals, list) and bool(signals) and
+            all(isinstance(signal, str) and bool(signal) for signal in signals) and
+            len(signals) == len(set(signals)), "SIGNALS_INVALID")
     require(set(signals) <= valid and set(signals) <= set(SOURCE_CATEGORIES), "SIGNALS_UNKNOWN")
     evidence = req["signal_evidence"]
     require(isinstance(evidence, dict) and set(evidence) == set(signals), "SIGNAL_EVIDENCE_REQUIRED")
@@ -108,7 +113,9 @@ def activation(root: Path, request_ref: str,
                        for signal in signals}
     for signal in signals:
         provided = evidence[signal]
-        require(isinstance(provided, list) and bool(provided) and len(provided) == len(set(provided)), "SIGNAL_EVIDENCE_REQUIRED")
+        require(isinstance(provided, list) and bool(provided) and
+                all(isinstance(ref, str) and bool(ref) for ref in provided) and
+                len(provided) == len(set(provided)), "SIGNAL_EVIDENCE_REQUIRED")
         require(set(provided) <= allowed_sources[signal], "SIGNAL_NOT_GROUNDED")
     impact_review = validate_impact_review(root, req, signals, evidence)
     if "database_schema" not in signals:
@@ -123,6 +130,13 @@ def activation(root: Path, request_ref: str,
         + ([req["impact_review_ref"], impact_review["confirmation_ref"]]
            if impact_review else [])
     ))
+    require_task_page(root, req["task_ref"], req.get("existing_page"))
+    if "existing_page" in req:
+        page = req["existing_page"]
+        require(isinstance(page, dict) and "pack_ref" not in page, "PAGE_PREFLIGHT_FIELDS")
+        page = {**page, "pack_ref": req["context_pack_ref"]}
+        page_inputs = checked_page_inputs(root, page, req["task_ref"], req["goal_ref"])
+        inputs = list(dict.fromkeys(inputs + page_inputs))
     require(inputs, "PACK_EMPTY")
     for path in inputs:
         file_hash(root, path)
@@ -145,8 +159,15 @@ def activation(root: Path, request_ref: str,
                "signal_evidence": evidence, "inputs": inputs,
                "scopes": req["scopes"], "authorization_ref": req["authorization_ref"],
                "sample_kind": req["sample_kind"]}
+    if "existing_page" in req:
+        context["existing_page"] = page
     if "verification" in req:
         context["verification"] = req["verification"]
+    # A preview must not bless known inputs that cannot reach its selected roles.
+    # Rechecked by make_plan before the Journal and by packet for later artifacts.
+    baseline_refs = [name for name in ('AGENTS.md', 'WORKING_STYLE.md') if (root / name).is_file()]
+    for selected in chosen:
+        packet_documents(root, initial_packet_refs(context, roles[selected['role']], inputs, baseline_refs))
     preview = {"schema": "activation-preview/v1", "run_id": req["run_id"],
                "context_pack_ref": req["context_pack_ref"],
                "context_pack_current": True, "database_change_signalled": db_required,

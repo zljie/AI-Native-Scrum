@@ -15,7 +15,7 @@ from test_collaboration import setup, FixtureAdapter
 from project_context import snapshot, write_once as save_pack
 from agent_collaboration import Engine, Fault, drive
 from v15_activation import activation
-from v15_controller import start_plan, capabilities, release_assessment
+from v15_controller import start_plan, capabilities, release_assessment, diagnostic_message
 from v15_graph import graph, metrics, record_drift
 
 
@@ -70,6 +70,28 @@ class V15CoordinationTests(unittest.TestCase):
 
     def engine(self):
         return Engine(self.root, "RUN-001")
+
+    def test_malformed_signal_or_evidence_rejected_as_contract_fault(self):
+        cases = [
+            (["database_schema", {"nested": "database_schema"}],
+             {"database_schema": ["db/schema.sql"]}, "SIGNALS_INVALID"),
+            (["database_schema"],
+             {"database_schema": [["db/schema.sql"]]}, "SIGNAL_EVIDENCE_REQUIRED"),
+        ]
+        for signals, evidence, code in cases:
+            with self.subTest(code=code):
+                self.request["signals"] = signals
+                self.request["signal_evidence"] = evidence
+                self.save()
+                with self.assertRaisesRegex(Fault, code):
+                    activation(self.root, "intake/v15-request.json")
+
+    def test_malformed_impact_review_refs_rejected_as_contract_fault(self):
+        self.request["sample_kind"] = "real"
+        self.write_impact_review(refs=[["db/schema.sql"]])
+        self.save()
+        with self.assertRaisesRegex(Fault, "IMPACT_REVIEW_EVIDENCE"):
+            activation(self.root, "intake/v15-request.json")
 
     def test_database_expert_is_selected_from_grounded_signal(self):
         data = self.plan()
@@ -167,6 +189,21 @@ class V15CoordinationTests(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(Fault, "PACK_TASK_MISMATCH"):
             activation(self.root, "intake/v15-request.json")
+
+    def test_host_capabilities_do_not_infer_login_or_spawn_from_binary(self):
+        report = capabilities()
+        self.assertEqual(report["codex_app_server_authentication"], "not_checked_by_capabilities")
+        self.assertEqual(report["native_tool_discovery"], "NOT_RUN")
+        self.assertEqual(report["host_protocol_compatibility"], "UNVERIFIED")
+        self.assertFalse(report["native_spawn_agent_supported"])
+
+    def test_cli_error_reason_is_redacted_and_allowlisted(self):
+        self.assertEqual(
+            diagnostic_message(Fault("RUNTIME_REJECTED_TURN_START_INVALID_PARAMS")),
+            "V15_CONTROLLER_ERROR: RUNTIME_REJECTED_TURN_START_INVALID_PARAMS")
+        self.assertEqual(
+            diagnostic_message(Fault("RUNTIME_REJECTED_TURN_START_INVALID_PARAMS:/secret")),
+            "V15_CONTROLLER_ERROR: authorization, context, runtime or execution boundary")
 
     def test_plan_is_not_a_runtime_receipt(self):
         self.plan()
@@ -446,6 +483,9 @@ class V15CoordinationTests(unittest.TestCase):
         self.assertEqual(totals["review_token_coverage"], "complete")
         self.assertEqual(totals["known_runtime_token_subtotal"], 20)
         self.assertIsNone(totals["end_to_end_token_total"])
+        report = engine.report()
+        self.assertIn('Review Token subtotal: 20; measured reviews: 1/1; coverage: complete.', report)
+        self.assertIn('Known runtime Token subtotal: 20; end-to-end total: unknown.', report)
 
     def test_review_usage_rejects_boolean_and_does_not_claim_coverage(self):
         self.plan()
@@ -466,6 +506,9 @@ class V15CoordinationTests(unittest.TestCase):
         self.assertEqual(totals["review_usage_unknown_count"], 1)
         self.assertEqual(totals["review_token_coverage"], "unknown")
         self.assertIsNone(totals["end_to_end_token_total"])
+        report = engine.report()
+        self.assertIn('Review Token subtotal: unknown; measured reviews: 0/1; coverage: unknown.', report)
+        self.assertIn('Known runtime Token subtotal: unknown; end-to-end total: unknown.', report)
 
 
     def test_fixture_native_like_labels_never_count_as_live_native(self):

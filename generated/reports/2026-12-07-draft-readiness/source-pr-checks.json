@@ -1,0 +1,506 @@
+{
+  "schema": "ans-pr-readiness-audit/v1",
+  "checked_on": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "main_sha": "78be107c2a6b271c48d37d7cb8a12c3655dc3f2b",
+  "phase": "before_ready_transition",
+  "purpose": "Exact source-PR CI inventory; not integrated-candidate CI or real-host acceptance.",
+  "prs": [
+    {
+      "number": 17,
+      "title": "fix(v15): safe Codex host diagnostics and V2.0 evidence-first acceptance plan",
+      "head_sha": "2c630e1df4334042ce0d81ef9902fdd7a7202bee",
+      "head_branch": "fix/v15-host-contract-v20-roadmap-20261112",
+      "base_branch": "main",
+      "base_sha": "78be107c2a6b271c48d37d7cb8a12c3655dc3f2b",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Framework Quality",
+          "id": 43178096882,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43178096882"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43178096891,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43178096891"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43178096971,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43178096971"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43178097020,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43178097020"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 18,
+      "title": "feat(v20): fail-closed offline host-contract preflight",
+      "head_sha": "9f07c76da404c87ec5d401b0f37a388343b98ba4",
+      "head_branch": "fix/v20-host-contract-review-20261112",
+      "base_branch": "fix/v15-host-contract-v20-roadmap-20261112",
+      "base_sha": "2c630e1df4334042ce0d81ef9902fdd7a7202bee",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43202062690,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43202062690"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43202062617,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43202062617"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 43202062521,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43202062521"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43202062571,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43202062571"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 19,
+      "title": "fix(v20): prevent replayed wait events from forging native completion",
+      "head_sha": "36d6743bd069bd2d1375318b3d0b0aa86ed9f48d",
+      "head_branch": "test/v20-native-evidence-boundaries-20261112",
+      "base_branch": "fix/v20-host-contract-review-20261112",
+      "base_sha": "9f07c76da404c87ec5d401b0f37a388343b98ba4",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Framework Quality",
+          "id": 43203375125,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43203375125"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43203375060,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43203375060"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43203375063,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43203375063"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43203374963,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43203374963"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 20,
+      "title": "feat(v20): bind host schema captures to provenance and integrity",
+      "head_sha": "4492ffa3b96e5b75a9d58a6db596b1430837fc2c",
+      "head_branch": "feat/v20-host-snapshot-20261112",
+      "base_branch": "test/v20-native-evidence-boundaries-20261112",
+      "base_sha": "36d6743bd069bd2d1375318b3d0b0aa86ed9f48d",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43204536720,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43204536720"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43204536690,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43204536690"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 43204536966,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43204536966"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43204536493,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43204536493"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 21,
+      "title": "fix(V1.5): reject malformed activation and context evidence types",
+      "head_sha": "011cb829079019039b357c75a7067239c65138e1",
+      "head_branch": "fix/v1.5-evidence-type-hardening-20261112",
+      "base_branch": "main",
+      "base_sha": "78be107c2a6b271c48d37d7cb8a12c3655dc3f2b",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Framework Quality",
+          "id": 43603801802,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43603801802"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43603802044,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43603802044"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43603801795,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43603801795"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43603801847,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43603801847"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 22,
+      "title": "RFC: built-in Sprint Orchestrator for one-goal-per-Scrum-cycle agent coordination",
+      "head_sha": "7522a637b8bece5cf61c91a78e0917b325d9d034",
+      "head_branch": "feat/sprint-orchestrator-rfc-20261115",
+      "base_branch": "main",
+      "base_sha": "78be107c2a6b271c48d37d7cb8a12c3655dc3f2b",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43623126786,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43623126786"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43623126795,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43623126795"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 43623126758,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43623126758"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43623126724,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43623126724"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 23,
+      "title": "feat(init): project-bound professional Agent initialization candidates and iteration plan",
+      "head_sha": "cb6a110f7feea103e8159e049fc583af9ffaf742",
+      "head_branch": "feat/project-agent-initialization-s1",
+      "base_branch": "fix/v1.5-evidence-type-hardening-20261112",
+      "base_sha": "011cb829079019039b357c75a7067239c65138e1",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43741319886,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43741319886"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43741319924,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43741319924"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 43741319863,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43741319863"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43741319867,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43741319867"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 24,
+      "title": "feat(init-s2): reviewed project profiles, role briefs and existing Engine admission gates",
+      "head_sha": "c1699fc2753c6d43eba5d27631b928971276562c",
+      "head_branch": "feat/project-agent-initialization-s2",
+      "base_branch": "feat/project-agent-initialization-s1",
+      "base_sha": "cb6a110f7feea103e8159e049fc583af9ffaf742",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 43750680883,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43750680883"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 43750680805,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43750680805"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 43750680815,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43750680815"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 43750680871,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/43750680871"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 25,
+      "title": "feat(lead): portable project-aware planning skill and Codexhost quickstart",
+      "head_sha": "51681fe5d817a1782e841b1fa9b84b71a50bf76a",
+      "head_branch": "feat/ans-lead-codexhost-quickstart-20261124",
+      "base_branch": "main",
+      "base_sha": "78be107c2a6b271c48d37d7cb8a12c3655dc3f2b",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Collaboration Quality",
+          "id": 45356566287,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45356566287"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 45356565824,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45356565824"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 45356565776,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45356565776"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 45356565899,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45356565899"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 26,
+      "title": "feat(lead): evidence-bound multi-role development loop candidate",
+      "head_sha": "ee5889190dfa8f3471da50d28454f6b2f24f78cd",
+      "head_branch": "feat/ans-closed-loop-sprint-20261124",
+      "base_branch": "feat/ans-lead-codexhost-quickstart-20261124",
+      "base_sha": "51681fe5d817a1782e841b1fa9b84b71a50bf76a",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Framework Quality",
+          "id": 45368120729,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45368120729"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 45368120821,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45368120821"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 45368120816,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45368120816"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 45368120780,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45368120780"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 27,
+      "title": "feat(agents): frontend engineering and DBA practice skills",
+      "head_sha": "68c408e26c1e0f1dbe0450eb0987c785de4022c0",
+      "head_branch": "feat/ans-engineering-practices-20261124",
+      "base_branch": "feat/ans-closed-loop-sprint-20261124",
+      "base_sha": "ee5889190dfa8f3471da50d28454f6b2f24f78cd",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "P0 Example Scenarios",
+          "id": 45398577209,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45398577209"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 45398576929,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45398576929"
+        },
+        {
+          "name": "Framework Quality",
+          "id": 45398577066,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45398577066"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 45398577119,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45398577119"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    },
+    {
+      "number": 28,
+      "title": "feat(agents): professional baseline Skills for every specialist role",
+      "head_sha": "ceee9b889a78554b5c1cad51af03be4681013b66",
+      "head_branch": "feat/ans-professional-agent-baselines-20261126",
+      "base_branch": "feat/ans-engineering-practices-20261124",
+      "base_sha": "68c408e26c1e0f1dbe0450eb0987c785de4022c0",
+      "draft_at_capture": true,
+      "ci": [
+        {
+          "name": "Framework Quality",
+          "id": 45728450935,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45728450935"
+        },
+        {
+          "name": "Observability Quality",
+          "id": 45728450937,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45728450937"
+        },
+        {
+          "name": "P0 Example Scenarios",
+          "id": 45728450991,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45728450991"
+        },
+        {
+          "name": "Collaboration Quality",
+          "id": 45728450990,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/zljie/AI-Native-Scrum/actions/runs/45728450990"
+        }
+      ],
+      "review_count": 0,
+      "review_thread_count": 0
+    }
+  ],
+  "authenticated_host": "NOT_RUN",
+  "native_spawn_agent": "NOT_RUN",
+  "business_acceptance": "NOT_RUN",
+  "release": "NOT_AUTHORIZED"
+}

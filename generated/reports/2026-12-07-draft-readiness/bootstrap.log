@@ -1,0 +1,169 @@
+PASS shell syntax
+PASS advisory Goal Hooks add context and reminders without blocking
+PASS Claude Code SessionStart hook shares the Goal context, including after compaction
+PASS fresh initialization (127 nonempty files)
+PASS generated files carry no stale framework version text
+PASS repeat initialization preserves all file hashes
+PASS non-git root and nested configured Hooks; existing files, Git topology and rerun hashes preserved
+PASS git root and nested configured Hooks; existing files, Git topology and rerun hashes preserved
+PASS multi-repo root and nested configured Hooks; existing files, Git topology and rerun hashes preserved
+PASS standalone bootstrap embeds synchronized Dev Flow contracts and Skill handoffs
+PASS negative case rejects unapproved draft; restored case passes
+PASS negative case rejects unknown status; restored case passes
+PASS negative case rejects skill metadata; restored case passes
+PASS negative case rejects verification gate; restored case passes
+PASS negative case rejects unverified learning; restored case passes
+PASS negative case rejects unmeasured benefit claim; restored case passes
+PASS negative case rejects unapproved Goal change; restored case passes
+PASS negative case rejects enforcing Goal hooks; restored case passes
+PASS negative case rejects Story template without requirement contract; restored case passes
+PASS negative case rejects AI recommendation pre-marked as decided; restored case passes
+PASS negative case rejects confounded lesson validated without reuse; restored case passes
+PASS negative case rejects learning without attribution; restored case passes
+PASS negative case rejects Research obeying page instructions; restored case passes
+PASS negative case rejects ingest without evidence boundary; restored case passes
+PASS negative case rejects duplicate Goal source; restored case passes
+PASS negative case rejects unimplemented gate enforcement; restored case passes
+PASS negative case rejects Dev bypassing RED; restored case passes
+PASS negative case rejects disconnected stage Skill; restored case passes
+PASS negative case rejects Task without a Resume Point; restored case passes
+PASS negative case rejects Skills README missing solution-pack; restored case passes
+PASS negative case rejects AGENTS.md flow skipping the Solution Pack; restored case passes
+PASS negative case rejects learning that leaves lessons in tool memory; restored case passes
+PASS negative case rejects memory that grants authorization; restored case passes
+PASS negative case rejects Claude Goal context lost after compaction; restored case passes
+PASS negative case rejects AGENTS.md without authorized continuation; restored case passes
+PASS negative case rejects Task without an authorization record; restored case passes
+PASS negative case rejects delivery-loop that stops at any report; restored case passes
+PASS negative case rejects story-refine without an authorized handoff; restored case passes
+PASS negative case rejects story-to-tasks without an authorized handoff; restored case passes
+PASS negative case rejects goal-intake without an authorized handoff; restored case passes
+PASS negative case rejects AGENTS.md without a hard-constraint table; restored case passes
+PASS negative case rejects implementer marking its own work done; restored case passes
+PASS negative case rejects Agent cancelling a Task; restored case passes
+PASS negative case rejects lifecycle without blocked; restored case passes
+PASS negative case rejects Task without a Status History; restored case passes
+PASS negative case rejects blocked Task without a resume state; restored case passes
+PASS negative case rejects delivery-loop without status-change rules; restored case passes
+PASS negative case rejects decision queue letting Agents answer; restored case passes
+PASS negative case rejects Goal template pre-approved without a record; restored case passes
+PASS negative case rejects Goal without an Acceptance Record; restored case passes
+PASS negative case rejects evidence not bound to Story cases; restored case passes
+PASS negative case rejects Tasks without a TDD round; restored case passes
+PASS negative case rejects review director accepting for a person; restored case passes
+PASS regression rejects old Git-dependent Hook command at contract and runtime boundaries
+PASS framework check finds Skills, five native Agent profiles and hooks well formed
+PASS framework check reports unrouted Skill
+PASS framework check reports Skill name not matching its folder
+PASS framework check reports Skill without description
+PASS framework check reports routed Skill missing
+PASS framework check reports tool named by AGENTS.md and Skills missing
+PASS framework check reports unknown hook event
+PASS framework check reports invalid hooks JSON
+PASS framework check reports hook command script missing
+PASS framework check reports missing CLAUDE.md entry point
+PASS framework check reports CLAUDE.md that only mentions AGENTS.md in code
+PASS framework check reports invalid Claude Code settings JSON
+PASS framework check reports missing Codex specialist
+PASS framework check reports Codex specialist with wrong name
+PASS framework check reports missing Claude specialist
+PASS framework check reports Claude specialist with wrong name
+PASS framework check reports missing canonical role
+PASS framework check reports Ops stage owner mismatch
+PASS framework check reports always-on size per tool and accepts Claude settings without hooks
+PASS framework check reports hard constraint without a check column
+PASS framework check reports generated AGENTS.md without hard constraints
+PASS handoff contract validates and appends one immutable role exchange
+PASS handoff rejects missing real reference
+PASS handoff rejects path traversal
+PASS handoff rejects claiming PASS without evidence
+PASS handoff rejects unknown or self role
+PASS handoff rejects BLOCKED without reason
+PASS handoff rejects missing authorization record
+PASS Test Verify check accepts current bound GREEN and distinct reviewer
+PASS Test Verify check rejects self-verification
+PASS Test Verify check rejects missing GREEN reference
+PASS Test Verify check rejects unverified Task
+PASS Test Verify check rejects path escape
+PASS Test Verify check rejects stale implementation evidence
+PASS a draft Goal cannot pass an engineering gate
+PASS Ops Ready check requires rollout, rollback, monitoring, owner and smoke evidence
+PASS Ops exception requires a named record; no actual approval is inferred
+PASS local runner plans all three P0 paths without starting an Agent
+PASS local runner refuses unapproved changes and unscoped write execution
+PASS local runner records actual subprocess outcome without storing potentially sensitive output
+PASS both Codex and Claude read-only adapters are exercised with isolated stubs
+PASS run records are append-only and distinct write authorization is required
+PASS local runner honors the separately authorized workspace-write mode
+PASS local runner enforces a timeout and records failures without claiming completion
+PASS missing declared artifacts prevent a successful WorkRun even when the CLI exits zero
+PASS Work Graph traces Goal → WorkItem → WorkRun → Artifact, evidence, handoffs, gate and acceptance
+PASS Work Graph JSON/DOT export is opt-in, generated-only and preserves existing views
+PASS Work Graph strict mode exposes invalid source data without rewriting it
+PASS requirement contract accepts a valid six-view Story, reports legacy Stories and Goal coverage gaps
+PASS explicit not-applicable prototype with a reason does not require invented pages
+PASS requirement check rejects missing view and names business_logic
+PASS requirement check rejects unexplained applicability and names prototype
+PASS requirement check rejects undefined item and names ARCH-01
+PASS requirement check rejects prototype rule reference and names BR-99
+PASS requirement check rejects acceptance without test and names AC-02
+PASS requirement check rejects Story Goal criterion coverage and names GOAL-001#GSC-01
+PASS requirement check rejects unknown dependency and names STORY-001.md:8 STORY-404
+PASS requirement check rejects invalid JSON and names STORY-001.md:
+PASS requirement check rejects Story dependency cycles
+PASS complete fields cannot be Ready with unapproved Goal; claiming readiness fails
+PASS complete fields cannot be Ready with blocking question; claiming readiness fails
+PASS Goal criterion traces through Brief, Research, human Decision and Solution to a Ready Story
+PASS proposed decision keeps the AI recommendation pending; Story cannot be Ready
+PASS needs_research decision keeps the AI recommendation pending; Story cannot be Ready
+PASS rejected decision keeps the AI recommendation pending; Story cannot be Ready
+PASS deferred decision keeps the AI recommendation pending; Story cannot be Ready
+PASS solution pack check rejects decided without confirmation record and names DEC-01
+PASS solution pack check rejects decision without research and names DEC-01
+PASS solution pack check rejects unknown research reference and names RQ-99
+PASS solution pack check rejects answered research with inference only and names RQ-01
+PASS solution pack check rejects evidence without source date and names EV-01
+PASS solution pack check rejects undefined pack item and names DEC-01
+PASS AI-drafted Brief must be reviewed before dependent Stories are Ready
+PASS Story reference to a missing Decision is rejected
+PASS superseded Decision marks dependent Stories for review without rewriting history
+PASS Stories without a solution pack keep six-view checks and are not forced to migrate
+PASS evidence records a bound RED and GREEN under raw/evidence with test hashes, cases and revision
+PASS implementation change makes old GREEN evidence stale; a done Task needs current evidence
+PASS requirement change makes old GREEN evidence stale; a done Task needs current evidence
+PASS failed GREEN is preserved and reported
+PASS forged RED/GREEN from false/true or inline code is rejected (F1)
+PASS GREEN is rejected with COMMAND_DIFFERS_FROM_RED
+PASS GREEN is rejected with TESTS_CHANGED_SINCE_RED
+PASS GREEN is rejected with COVERS_NOT_IN_RED
+PASS GREEN is rejected when no implementation input changed since RED
+PASS no-tests-ran and import-error RED are rejected; missing inputs and unqualified cases record nothing
+PASS legacy unbound evidence is read and reported, but never proves a done Task
+PASS Goal approval needs a record; acceptance chain reports gaps; impact lists cases and Tasks (F2, M2)
+PASS Goal acceptance needs a person's record and a full chain; later code changes reopen the gap (F2, F3)
+PASS change requests need a recorded approval and Story revisions cite one (M2)
+PASS workflow check accepts a Task moved along the transitions and verified by another role
+PASS Ops may execute an authorized Task and submit it for independent verification
+PASS workflow check reports implementer moving its own work to done
+PASS workflow check reports same actor verifying in another role
+PASS workflow check reports Ops self-verifying its own work
+PASS workflow check reports a skipped review
+PASS workflow check reports status without a history row
+PASS workflow check reports done without a reference
+PASS workflow check reports an Agent cancelling a Task
+PASS workflow check reports blocked without a reason or resume state
+PASS workflow check reports blocked on an unknown question
+PASS workflow check reports an open question holding up a Task
+PASS workflow check reports an answer without who, when and their words
+PASS workflow check reports an answered question still blocking a Task
+PASS workflow check reports unblocking to another state
+PASS workflow check reports a duplicated question ID
+PASS workflow check accepts unblocking to resume_state, skips legacy Tasks and flags repeated failed GREEN
+PASS legacy schema, personal preferences and existing Dev Flow preserved; incompatible contracts detected
+PASS existing CLAUDE.md is preserved and reported when it does not import AGENTS.md
+PASS initialization records the sha256 of every framework file it writes
+PASS upgrade analysis classifies new, stale, local, merge and unknown-baseline files without writing
+PASS --apply creates new files and replaces only unedited ones; edited files stay untouched
+PASS --mark-merged records the new baseline; a rerun keeps the project unchanged
+PASS --base supplies a baseline for projects initialized before the version file
+PASS bootstrap checks complete; project knowledge and business acceptance are not evaluated
