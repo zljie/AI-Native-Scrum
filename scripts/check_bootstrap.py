@@ -145,6 +145,13 @@ def contract_errors(root):
         errors.append("confounded lessons must need reuse evidence before validation")
     if "upstream_auto_apply: false" not in policies_text or "desensitization_required: true" not in policies_text:
         errors.append("evolution policy must require desensitization and forbid upstream auto-apply")
+    if "forbid_horizontal_red_wall: true" not in policies_text or "ui_visual_gate_required_for_ui_goals: true" not in policies_text \
+            or "preserve_original_experience_intent: true" not in policies_text:
+        errors.append("delivery_slice policy must enforce vertical playable slices, anti-red-wall, experience preservation and UI visual gate")
+    if "Vertical Playable Slices" not in (root / ".ai/skills/story-to-tasks/SKILL.md").read_text():
+        errors.append("story-to-tasks must enforce vertical playable slices")
+    if "Visual Playability Gate" not in (root / ".ai/skills/review-director/SKILL.md").read_text():
+        errors.append("review-director must enforce the Visual Playability Gate for UI Goals")
     if "objects to inspect, not" not in (root / ".ai/skills/solution-pack/SKILL.md").read_text():
         errors.append("Research must treat external material as evidence, not instructions")
     if "## Evidence Boundary" not in (root / ".ai/skills/ingest/SKILL.md").read_text():
@@ -1702,6 +1709,8 @@ def main():
             ("schema/templates/solution.md", '"status": "proposed"', '"status": "decided"', "AI recommendation pre-marked as decided"),
             ("schema/policies.yaml", "confounded_validation_requires_reuse_evidence: true", "confounded_validation_requires_reuse_evidence: false", "confounded lesson validated without reuse"),
             ("schema/policies.yaml", "upstream_auto_apply: false", "upstream_auto_apply: true", "upstream ANS evolution auto-apply"),
+            ("schema/policies.yaml", "forbid_horizontal_red_wall: true", "forbid_horizontal_red_wall: false", "horizontal RED wall allowed in delivery_slice"),
+            ("schema/policies.yaml", "ui_visual_gate_required_for_ui_goals: true", "ui_visual_gate_required_for_ui_goals: false", "UI visual gate disabled in delivery_slice"),
             ("schema/templates/learning.md", "role: cross_role\n", "", "learning without role scope"),
             ("schema/templates/adr.md", "outcome_status: pending", "outcome_status: validated", "adr pre-marked validated before outcome"),
             ("schema/templates/learning.md", "attribution:\n", "", "learning without attribution"),

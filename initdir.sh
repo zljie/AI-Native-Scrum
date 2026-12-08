@@ -2399,6 +2399,15 @@ evolution:
   targets: [role_playbook, skill, policy, check_script]
   upstream_auto_apply: false
 
+delivery_slice:
+  mode: vertical_playable_slice
+  default_tasks_per_goal_min: 3
+  default_tasks_per_goal_max: 6
+  forbid_horizontal_red_wall: true
+  require_first_slice_runnable_entry: true
+  preserve_original_experience_intent: true
+  ui_visual_gate_required_for_ui_goals: true
+
 EOF
 
 fi
@@ -3989,6 +3998,27 @@ Task's Implementation Constraints and Verification as described in
 `.ai/skills/experience-director/SKILL.md`. Do not quietly downgrade them when
 the code makes them harder; report the difference first.
 
+## Vertical Playable Slices (ANS V2)
+
+Follow `schema/policies.yaml` `delivery_slice`:
+
+- Prefer **3–6 coarse-grained, end-to-end playable vertical slices per Goal**
+  instead of 15–25 horizontal micro-tasks. Each separate Agent session incurs
+  cold-start context overhead, and horizontal fragmentation causes cross-task
+  RED/GREEN dependency deadlocks.
+- **Slice 1 must establish a runnable vertical entry** (CLI / HTTP server /
+  real rendered UI or Canvas + HUD), never deferring user-visible wiring to the
+  final task or leaving an empty placeholder box.
+- **Forbid horizontal RED walls (`forbid_horizontal_red_wall: true`)**: do not
+  spawn one separate `test_agent` Task per Story ahead of all `developer_agent`
+  Tasks. Consolidate the Goal's executable black-box acceptance, invariant /
+  solvability checks, and real browser E2E checks into **1–2 cohesive
+  `test_agent` executable-spec Tasks** that downstream vertical slices run
+  continuously until GREEN.
+- Preserve the user's original experience and visual intent verbatim across
+  decomposition (`preserve_original_experience_intent: true`); never launder a
+  rich visual or interactive requirement into stubbed backend-only functions.
+
 
 # Example
 
@@ -5439,10 +5469,16 @@ fix findings in the review pass; they go back through `delivery-loop`.
    case's forbidden wrong result. Ask: would this test pass on the wrong
    implementation named in the TDD round? If yes, record `WEAK_PROOF`. Check that
    the RED log fails on the behavior the case describes, not on something else.
-4. Scene replay. For user-visible criteria, walk the experience director's path
-   on the running product from the real entry to the task end and record what
-   you actually observed. When it cannot be run, record `NOT_RUN` with the
-   reason; documents, screenshots and mocks never stand in for a run.
+4. Scene replay & Visual Playability Gate. For user-visible criteria (Web UI,
+   Canvas, visual apps or games), unit tests and `check_acceptance.py` coverage
+   NEVER prove the product works: start the real application entry and replay
+   the experience director's path in a real browser at target viewports (e.g.
+   `1280x800` and `1440x900`). Verify real rendered visuals/Canvas (not a blank
+   box or downgraded 2D placeholder), interactive controls wired to the real
+   engine, persisted state where required, and zero `console.error`/`pageerror`.
+   Record `FAIL` or `BLOCKED` whenever the page is unwired, downgraded, or cannot
+   be run (`NOT_RUN` with reason); documents, screenshots of prototypes and unit
+   mocks never stand in for a real run.
 5. Purpose check. Protected Constraints are intact, Non-Goals were not built,
    no unapproved scope drift, and a criterion that depends on real use has an
    observation plan instead of a claim.

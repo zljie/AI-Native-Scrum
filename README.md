@@ -993,6 +993,15 @@ Existing Implementations
 
 It then creates canonical engineering Tasks.
 
+Under ANS V2 (`schema/policies.yaml` `delivery_slice:`), prefer **3–6 coarse-grained
+vertical playable slices per Goal** rather than 15–25 horizontal micro-tasks:
+Slice 1 wires a runnable vertical entry (including rendered UI/Canvas for visual Goals),
+`forbid_horizontal_red_wall: true` consolidates black-box acceptance/invariant/browser
+checks into 1–2 cohesive executable-spec Tasks instead of spawning one cold-start test
+Task per Story ahead of implementation, and `ui_visual_gate_required_for_ui_goals: true`
+requires real browser verification in `review-director` so unit-test-only passes cannot
+mask an unwired or placeholder UI.
+
 Example:
 
 ```text
