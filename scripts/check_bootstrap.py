@@ -964,6 +964,53 @@ def evidence_checks(root):
             and "DONE_WITHOUT_CURRENT_GREEN TASK-010" in output, f"legacy unbound evidence counted as proof:\n{output}")
     print("PASS legacy unbound evidence is read and reported, but never proves a done Task")
 
+    adr_app = calc_module(root, "adr_app")
+    fix_calc(adr_app)
+    adr_path = root / "wiki/decisions/DEC-ITER-1-AAA11111.md"
+    adr_path.parent.mkdir(parents=True, exist_ok=True)
+    adr_original = (
+        "---\n"
+        "id: DEC-ITER-1-AAA11111\n"
+        "type: adr\n"
+        "title: 方案拍板\n"
+        "status: accepted\n"
+        "goal: GOAL-001\n"
+        "outcome_status: pending\n"
+        "created_at: '2026-12-08'\n"
+        "updated_at: '2026-12-08'\n"
+        "---\n"
+        "# Context\n\n核心范围确认。\n\n"
+        "# Decision\n\n- **采纳选项**：`B` · 均衡方案\n\n"
+        "## Outcome Retrofill\n\n"
+        "- 待本目标完成独立回归或人工 Review 后自动回填结果。\n\n"
+        "# Related WorkItems\n\n- Goal: `GOAL-001`\n"
+    )
+    adr_path.write_text(adr_original)
+    (root / "wiki/workitems/TASK-011.md").write_text("---\nid: TASK-011\nstatus: review\n---\n# Task\n")
+    code, output = evidence(
+        root, "run", "--task", "TASK-011", "--phase", "verify",
+        "--tests", "adr_app/test_calc.py", "--covers", "STORY-001#TC-P-01",
+        "--inputs", "adr_app", "wiki/decisions/DEC-ITER-1-AAA11111.md",
+        "--", "python3", "adr_app/test_calc.py",
+    )
+    require(code == 0 and "VERIFY recorded" in output, f"ADR verify setup failed:\n{output}")
+    adr_retrofilled = adr_original.replace(
+        "outcome_status: pending", "outcome_status: validated"
+    ).replace(
+        "updated_at: '2026-12-08'", "updated_at: '2026-12-09'"
+    ).replace(
+        "- 待本目标完成独立回归或人工 Review 后自动回填结果。",
+        "- [2026-12-09 01:02Z] 阶段 `independent-regression` · 实测结论：**PASS**",
+    )
+    adr_path.write_text(adr_retrofilled)
+    code, output = evidence(root, "verify", "--task", "TASK-011")
+    require(code == 0 and "TASK-011 CURRENT" in output, f"post-hoc ADR Outcome Retrofill falsely staled VERIFY:\n{output}")
+    adr_path.write_text(adr_retrofilled.replace("均衡方案", "篡改后的范围"))
+    code, output = evidence(root, "verify", "--task", "TASK-011")
+    require(code == 1 and "TASK-011 STALE" in output and "DEC-ITER-1-AAA11111.md" in output,
+            f"real ADR decision edit was not caught as STALE:\n{output}")
+    print("PASS ADR Outcome Retrofill preserves VERIFY currency while real decision edits still trigger STALE")
+
 
 def acceptance(root, *args):
     result = subprocess.run(["python3", str(root / ".ai/tools/check_acceptance.py"), "--root", str(root), *args],

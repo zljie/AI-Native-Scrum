@@ -2407,6 +2407,9 @@ delivery_slice:
   require_first_slice_runnable_entry: true
   preserve_original_experience_intent: true
   ui_visual_gate_required_for_ui_goals: true
+  warm_session_reuse_for_sequential_slices: true
+  warm_session_max_slices_per_thread: 4
+  ui_foundation_tier_routing: true
 
 EOF
 
@@ -6106,6 +6109,37 @@ INTERPRETERS = {"sh", "bash", "zsh", "dash", "python", "python3", "node", "ruby"
 TRIVIAL = {"true", "false", ":", "exit", "echo", "printf", "test", "["}
 COVERS = re.compile(r"^(STORY|BUG|TASK)-[A-Za-z0-9_-]+#[A-Za-z0-9_-]+$")
 CLAIMS_DONE = ("review", "done")
+DECISION_ADR = re.compile(r"^wiki/decisions/DEC-[^/]+\.md$")
+FRONTMATTER_BLOCK = re.compile(r"\A---\n(.*?)\n---(\n|\Z)", re.DOTALL)
+RETROFILL_FM_LINE = re.compile(r"^(?:outcome_status|updated_at)[ \t]*:.*$", re.MULTILINE)
+RETROFILL_SECTION = re.compile(r"(?:^|\n)## Outcome Retrofill[ \t]*(?:\n[\s\S]*?)?(?=\n#+[ \t]+|\Z)")
+
+
+def canonical_input_bytes(relative, raw):
+    """Strip post-hoc Outcome Retrofill metadata from DEC-*.md ADRs before hashing.
+
+    The approved decision boundary (# Context, # Decision, # Alternatives, # Consequences,
+    status, title, goal, stance) remains strictly hashed; only append-only retrofill notes
+    and outcome_status/updated_at bookkeeping are excluded so post-review retrofill never
+    falsely marks valid GREEN/VERIFY evidence as STALE.
+    """
+    if not DECISION_ADR.match(relative):
+        return raw
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    match = FRONTMATTER_BLOCK.match(text)
+    if match:
+        header = "\n".join(
+            line for line in match.group(1).split("\n") if not RETROFILL_FM_LINE.match(line)
+        )
+        body = text[match.end():]
+        text = f"---\n{header}\n---{match.group(2)}{body}"
+    text = RETROFILL_SECTION.sub("", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return ((text + "\n") if text else "").encode("utf-8")
 
 
 def digest_inputs(root, inputs):
@@ -6117,7 +6151,11 @@ def digest_inputs(root, inputs):
             relative = file.relative_to(root).as_posix()
             if "__pycache__" in relative or relative.startswith((EVIDENCE_DIR + "/", LEGACY_DIR + "/")):
                 continue
-            hashes[relative] = hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else "missing"
+            hashes[relative] = (
+                hashlib.sha256(canonical_input_bytes(relative, file.read_bytes())).hexdigest()
+                if file.is_file()
+                else "missing"
+            )
     return hashes
 
 
