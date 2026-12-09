@@ -146,8 +146,10 @@ def contract_errors(root):
     if "upstream_auto_apply: false" not in policies_text or "desensitization_required: true" not in policies_text:
         errors.append("evolution policy must require desensitization and forbid upstream auto-apply")
     if "forbid_horizontal_red_wall: true" not in policies_text or "ui_visual_gate_required_for_ui_goals: true" not in policies_text \
-            or "preserve_original_experience_intent: true" not in policies_text:
-        errors.append("delivery_slice policy must enforce vertical playable slices, anti-red-wall, experience preservation and UI visual gate")
+            or "preserve_original_experience_intent: true" not in policies_text \
+            or "warm_session_max_prior_tokens:" not in policies_text \
+            or "two_strike_tier_escalation_threshold:" not in policies_text:
+        errors.append("delivery_slice policy must enforce vertical playable slices, anti-red-wall, experience preservation, UI visual gate, warm-session token budget and 2-strike escalation")
     if "Vertical Playable Slices" not in (root / ".ai/skills/story-to-tasks/SKILL.md").read_text():
         errors.append("story-to-tasks must enforce vertical playable slices")
     if "Visual Playability Gate" not in (root / ".ai/skills/review-director/SKILL.md").read_text():

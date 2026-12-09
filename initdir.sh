@@ -2409,7 +2409,9 @@ delivery_slice:
   ui_visual_gate_required_for_ui_goals: true
   warm_session_reuse_for_sequential_slices: true
   warm_session_max_slices_per_thread: 4
+  warm_session_max_prior_tokens: 2000000
   ui_foundation_tier_routing: true
+  two_strike_tier_escalation_threshold: 2
 
 EOF
 
