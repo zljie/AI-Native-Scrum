@@ -10,6 +10,8 @@
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/product-engineering/SKILL.md",
         ".ai/skills/solution-pack/SKILL.md",
         ".ai/skills/product-director/SKILL.md",
         ".ai/skills/experience-director/SKILL.md"
@@ -26,6 +28,8 @@
       "enabled": true,
       "priority": 20,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/architecture-engineering/SKILL.md",
         ".ai/skills/story-to-tasks/SKILL.md"
       ]
     },
@@ -40,7 +44,11 @@
       "enabled": true,
       "priority": 20,
       "skill_refs": [
-        ".ai/skills/delivery-loop/SKILL.md"
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/software-engineering/SKILL.md",
+        ".ai/skills/delivery-loop/SKILL.md",
+        ".ai/skills/frontend-engineering/SKILL.md",
+        ".agents/skills/frontend-list-contract/SKILL.md"
       ]
     },
     "test_agent": {
@@ -53,6 +61,8 @@
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/quality-engineering/SKILL.md",
         ".ai/skills/tdd-director/SKILL.md",
         ".ai/skills/review-director/SKILL.md"
       ]
@@ -66,6 +76,8 @@
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/operations-engineering/SKILL.md",
         ".ai/skills/delivery-loop/SKILL.md"
       ]
     },
@@ -78,7 +90,10 @@
       "profile_ref": ".codex/agents/database_agent.toml",
       "enabled": true,
       "priority": 10,
-      "skill_refs": []
+      "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/dba-engineering/SKILL.md"
+      ]
     }
   }
 }

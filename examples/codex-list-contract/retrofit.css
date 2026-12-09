@@ -1,0 +1,15 @@
+main h1 { position: relative; }
+[data-action="add-report"] {
+  font: inherit; font-size: .875rem; font-weight: normal;
+  position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%);
+}
+#report-dialog .entry-fields { display: grid; gap: 8px; padding: 0; }
+.entry-fields label { display: grid; gap: 3px; }
+.entry-fields [role="combobox"] { text-align: start; }
+.category-menu {
+  position: absolute; pointer-events: auto; display: grid;
+  width: 128px; border: 1px solid var(--control-border);
+  background: var(--panel-background); border-radius: 6px;
+}
+.category-menu button { border: 0; text-align: start; }
+#report-dialog [role="alert"] { margin: 8px 0 0; }

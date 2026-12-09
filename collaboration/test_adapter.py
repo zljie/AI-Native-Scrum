@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from codex_adapter import CodexAdapter, NativeProof
+from codex_adapter import CodexAdapter, NativeProof, safe_rpc_error
 from agent_collaboration import Fault
 
 SERVER = r'''
@@ -14,14 +14,23 @@ mode=sys.argv[1]
 def send(d): print(json.dumps(d),flush=True)
 for line in sys.stdin:
  q=json.loads(line); m=q.get('method')
- if m=='initialize': send({'id':q['id'],'result':{'userAgent':'fixture'}})
+ if m=='initialize':
+  if mode=='disconnect_initialize': break
+  if mode=='reject_initialize':
+   send({'id':q['id'],'error':{'code':-32600,'message':'SECRET-INITIALIZE-DETAIL'}}); continue
+  send({'id':q['id'],'result':{'userAgent':'fixture'}})
  elif m=='thread/start':
+  if mode=='disconnect_thread_start': break
+  if mode=='reject_thread_start':
+   send({'id':q['id'],'error':{'code':-32602,'message':'SECRET-PATH-TO-PRIVATE-KEY'}}); continue
   assert q['params']['sandbox']=='read-only'
   send({'id':q['id'],'result':{'thread':{'id':'thread-fixture'}}})
  elif m=='turn/start':
   assert q['params']['sandboxPolicy']['type']=='readOnly'
   assert q['params']['approvalPolicy']=='never'
   if mode=='reject': send({'id':q['id'],'error':{'message':'SECRET-ERROR'}}); continue
+  if mode=='reject_invalid_params':
+   send({'id':q['id'],'error':{'code':-32602,'message':'SECRET-READ-ONLY-POLICY'}}); continue
   if mode=='no_receipt': time.sleep(10); continue
   send({'id':q['id'],'result':{'turn':{'id':'turn-fixture','status':'inProgress','items':[]}}})
   if mode=='timeout': time.sleep(10); continue
@@ -32,6 +41,19 @@ for line in sys.stdin:
   if 'decision' in schema['properties']:
    answer={'decision':'accepted','reason_code':'CHECKED','evidence_refs':['src/app.py']}
   else: answer={'outcome':'completed','changes':[],'artifacts':['src/app.py'],'assistance':None}
+
+  if mode in ('native_replayed_wait', 'native_fresh_wait'):
+   def call(tool, event_id):
+    return {'method':'item/completed','params':{
+      'threadId':'thread-fixture','turnId':'turn-fixture',
+      'item':{'type':'collabAgentToolCall','id':event_id,'tool':tool,
+       'status':'completed','senderThreadId':'thread-fixture',
+       'receiverThreadIds':['child-fixture'],
+       'agentsStates':{'child-fixture':{'status':'completed'}}}}}
+   early = call('wait','wait-early')
+   send(early)
+   send(call('spawn_agent','spawn-fixture'))
+   send(early if mode=='native_replayed_wait' else call('wait','wait-fresh'))
 
   if mode in ('native_child', 'native_without_child', 'native_incomplete',
               'native_late_completion', 'native_late_wrong_turn', 'native_late_wrong_path',
@@ -162,14 +184,55 @@ class AdapterTests(unittest.TestCase):
         proof.observe({"type": "collabAgentToolCall", "tool": "wait",
                        "status": "completed", "senderThreadId": "parent-thread",
                        "receiverThreadIds": ["child-thread"],
-                       "agentsStates": {"child-thread": {"status": "running"}}})
+                       "id": "wait-running", "agentsStates": {"child-thread": {"status": "running"}}})
         with self.assertRaisesRegex(Fault, "NATIVE_CHILD_NOT_VERIFIED"):
             proof.evidence()
         proof.observe({"type": "collabAgentToolCall", "tool": "wait",
                        "status": "completed", "senderThreadId": "parent-thread",
                        "receiverThreadIds": ["child-thread"],
-                       "agentsStates": {"child-thread": {"status": "completed"}}})
+                       "id": "wait-completed", "agentsStates": {"child-thread": {"status": "completed"}}})
         self.assertEqual(proof.evidence(), "child-thread")
+
+    def test_native_replayed_wait_pipe_never_records_start(self):
+        receipts = []
+        with self.assertRaisesRegex(Fault, 'NATIVE_CHILD_NOT_VERIFIED'):
+            self.adapter('native_replayed_wait', native=True).run(self.packet, receipts.append)
+        self.assertEqual(receipts, [])
+
+    def test_native_fresh_wait_pipe_still_completes_as_fixture(self):
+        receipts = []
+        result = self.adapter('native_fresh_wait', native=True).run(self.packet, receipts.append)
+        self.assertEqual(result['outcome'], 'completed')
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0]['sample_kind'], 'fixture')
+
+    def test_rpc_errors_include_phase_and_safe_code_only(self):
+        cases = (
+            ('reject_initialize', 'RUNTIME_REJECTED_INITIALIZE_INVALID_REQUEST'),
+            ('reject_thread_start', 'RUNTIME_REJECTED_THREAD_START_INVALID_PARAMS'),
+            ('reject_invalid_params', 'RUNTIME_REJECTED_TURN_START_INVALID_PARAMS'),
+        )
+        for mode, expected in cases:
+            with self.subTest(mode=mode):
+                with self.assertRaisesRegex(Fault, expected) as raised:
+                    self.adapter(mode).run(self.packet, lambda _: None)
+                self.assertNotIn('SECRET', str(raised.exception))
+
+    def test_rpc_disconnect_identifies_phase(self):
+        cases = (
+            ('disconnect_initialize', 'RUNTIME_DISCONNECTED_INITIALIZE'),
+            ('disconnect_thread_start', 'RUNTIME_DISCONNECTED_THREAD_START'),
+        )
+        for mode, expected in cases:
+            with self.subTest(mode=mode):
+                with self.assertRaisesRegex(Fault, expected):
+                    self.adapter(mode).run(self.packet, lambda _: None)
+
+    def test_malformed_error_code_remains_safe(self):
+        for code in ([], {}, True, '-32602', None):
+            with self.subTest(code=code):
+                self.assertEqual(safe_rpc_error({'error': {'code': code, 'message': 'SECRET'}}, 'TURN_START'),
+                                 'RUNTIME_REJECTED_TURN_START_OTHER')
 
     def test_no_receipt_no_start(self):
         receipts=[]

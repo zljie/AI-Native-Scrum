@@ -223,8 +223,10 @@ before real project knowledge is introduced.
 # Quick Start
 
 **可直接复制：** [A 初始化提示词](#a-initialize-a-project) ·
-[B 热更新提示词](#b-incremental-update-of-an-initialized-project) · [C 本地验证](#c-本地激活与真实协作验证初始化热更新之后)。
+[B 热更新提示词](#b-incremental-update-of-an-initialized-project) · [C 本地验证](#c-本地激活与真实协作验证初始化热更新之后) ·
+[D 跨项目 Lead](#d-跨项目-lead规划与研发闭环候选)。
 先安装或安全更新，再按范围授权验证；不得把候选组件当成已发布V1.4。
+只想在已有本地项目中使用主聊天 Lead，可直接看 D；它是单独的用户级 Skill 安装，不要求先运行 `initdir.sh`。
 
 The bootstrap is an execution framework, so every project goes through one of
 two paths. Both are driven by a repository-aware AI agent and both end with the
@@ -668,7 +670,35 @@ python3 collaboration/demo.py --output /tmp/ans-collaboration-demo
 源代码测试需要CI指定的jsonschema测试依赖；目标项目运行工具本身仍只依赖Python标准库。
 demo真实执行SQLite和测试，但Agent回执为fixture：AT-001为NOT_RUN，发布检查应拒绝。
 正式记录应分别报告：框架自检、隔离业务测试、独立runtime_session协作、
-人工业务验收及V1.4发布状态。Token未覆盖交接复核等全部执行时，总成本仍为unknown。
+人工业务验收及V1.4发布状态。Token 尚未完整覆盖失败、协调器、宿主及原生子 Agent；已知任务和 Review 小计不构成端到端总成本，总量仍为 unknown。
+
+---
+
+## D. 跨项目 Lead（规划与研发闭环候选）
+
+2026-12-07 的 [正式评审推进记录](docs/iterations/DRAFT-READINESS-20261207.md) 汇总 #17–#28、已有页面取证和集成验证。候选入口为 `integration/draft-ready-20261207`；读取实际 SHA 与该提交 CI 后使用。PR Ready、main 合并和真实宿主验收分别记录。
+
+[专业 Agent 基线](docs/professional-agent-baselines.md) 为现有八个专业角色接入共同要求与专业方法，继续复用前端/DBA Skill；包含外部候选来源、项目实例化与验收边界。方法按当前任务使用，默认六角色与 opt-in Sprint 的选择策略保持原样。
+
+在本地 Codexhost 中使用 **`ans-lead`**：一次安装到用户级 Skill 目录，随后在不同业务项目的主聊天复用。每轮重新读取当前项目的 API、前端框架、SDD 与测试要求；通用 Skill 不保存项目规范、业务内容或上次会话结果。
+
+默认流程是：**主聊天接收目标 → 导演推演 → Lead 读取结果 → 产品与技术架构分析 → Lead 回收并制定计划**，到计划结束。用户明确要求推进研发时，进入按已有授权执行的交付模式：专业设计 → 测试前置 → 研发 → 独立测试与导演场景验证 → 返工 → Review/复盘。
+
+本轮 [研发闭环指南](docs/lead-development-loop.md) 提供显式启用的八角色策略、原 Engine 任务图入口与只读联合验收检查。默认 bootstrap 六角色不变。**Codexhost → Engine 的真实执行适配尚未接通**；相应宿主交付仍 BLOCKED / NOT_RUN，不能把完整流程说明当作一键闭环已经可用。
+
+按照 [Lead Quickstart](docs/lead-quickstart.md) 获取候选源码、核对版本并安装 [`skills/ans-lead`](skills/ans-lead)。安装完成后，进入业务项目的 Codexhost 主聊天：
+
+```text
+$ans-lead
+当前项目：请先核对本聊天实际绑定的业务项目绝对路径。
+本轮目标：<填写要解决的问题和成功表现>。
+先读取当前项目 AGENTS.md、接口规范、前端规范和 SDD 要求；缺失的列为待核实。
+通过当前 Codexhost 的真实委派能力，让导演先推演；你读完后，再把同一版输入交给产品和技术架构。
+回收并核对结果，给出首轮范围、任务依赖、验收条件和待决项，止于计划。
+能力、登录或实际权限未核实时，将委派标为 NOT_RUN，给出具体缺口。
+```
+
+Codexhost 独立 Thread 与 Codex 原生 `spawn_agent` 分开验收。指南列出了已核验上游版本的权限限制；在本机能力与有效权限核实前不启动委派。安装/文档检查不能证明用户真实宿主、两项目隔离或恢复通过；这些项目须用实际登录宿主验证。此入口不升级框架版本，也不关闭 V1.5 发布门禁。
 
 ---
 
@@ -1748,5 +1778,7 @@ writing, that `--apply` changes only unedited files, and that `--mark-merged` an
 `--base` record baselines.
 
 ## Codex list-page contract
+
+已有页面改造先在现有前端工作单运行只读取证，绑定项目主题、复用组件和浮层边界，再以同一路由的浏览器行为回验。[接入命令与工作单字段](docs-codex-list-contract.md#已有页面改造前取证)
 
 [Codex 列表页规范及真实验收接入](docs-codex-list-contract.md) defines the approved search/table/pagination layout and final three audit/action columns. Native discovery and evidence binding are provided; business-page CI and required branch checks remain explicit project integrations.

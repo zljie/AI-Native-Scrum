@@ -42,8 +42,42 @@ jobs:
       - name: Install Chromium
         working-directory: examples/codex-list-contract
         run: npx playwright install --with-deps chromium
-      - name: Real list UI and four violation regressions
+      - name: Observe clipping and modal-mask failures with ordinary pointer clicks
         working-directory: examples/codex-list-contract
-        run: npm test
-      - name: Bind browser evidence to current contract and example
+        run: |
+          mkdir -p browser-evidence
+          for ans_fault in clip mask; do
+            ans_exit=0
+            ANS_FORM_FAULT="$ans_fault" npm test -- tests/retrofit.spec.cjs --trace on > "browser-evidence/$ans_fault.log" 2>&1 || ans_exit=$?
+            cat "browser-evidence/$ans_fault.log"
+            if [ -d test-results ]; then mv test-results "browser-evidence/$ans_fault"; fi
+            python3 ../../scripts/check_ui_negative_evidence.py --case "$ans_fault" --exit-code "$ans_exit" --require-traces \
+              --report "browser-evidence/$ans_fault/results.json" > "browser-evidence/$ans_fault-check.json"
+          done
+      - name: Verify the corrected form using the same browser test command
+        working-directory: examples/codex-list-contract
+        run: |
+          ans_exit=0
+          env -u ANS_FORM_FAULT npm test -- tests/retrofit.spec.cjs --trace on > browser-evidence/fixed.log 2>&1 || ans_exit=$?
+          cat browser-evidence/fixed.log
+          if [ -d test-results ]; then mv test-results browser-evidence/fixed; fi
+          python3 ../../scripts/check_ui_negative_evidence.py --case fixed --exit-code "$ans_exit" --require-traces \
+            --report browser-evidence/fixed/results.json > browser-evidence/fixed-check.json
+      - name: Check existing list behavior, reference route and form on desktop and narrow screens
+        working-directory: examples/codex-list-contract
+        run: |
+          npm test
+          python3 ../../scripts/check_ui_negative_evidence.py --case full --exit-code 0 \
+            --report test-results/results.json > browser-evidence/full-check.json
+      - name: Verify real before/after evidence and exercise the generated work order
         run: python3 scripts/check_ui_example_evidence.py
+      - name: Preserve browser negative, corrected and full-suite evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: existing-page-browser-evidence-not-live-agents
+          path: |
+            examples/codex-list-contract/browser-evidence/
+            examples/codex-list-contract/test-results/
+          if-no-files-found: warn
+          retention-days: 7

@@ -34,6 +34,8 @@ TERMINAL = {'completed', 'failed', 'blocked', 'unavailable', 'cancelled'}
 ID = re.compile(r'[A-Za-z][A-Za-z0-9_.:-]{0,95}\Z')
 DIGEST = re.compile(r'[0-9a-f]{64}\Z')
 SENSITIVE = {'.git', '.env', '.ssh', 'credentials', 'secrets', 'auth.json', 'config.toml'}
+PACKET_MAX_DOCUMENT_BYTES = 128000
+PACKET_MAX_TEXT_CHARACTERS = 500000
 
 
 class Fault(ValueError):
@@ -81,7 +83,9 @@ def read(root, name):
 
 
 def fingerprint(root, names):
-    require(isinstance(names, list) and names and len(names) == len(set(names)), 'INVALID_REFS')
+    require(isinstance(names, list) and names
+            and all(isinstance(name, str) and bool(name) for name in names)
+            and len(names) == len(set(names)), 'INVALID_REFS')
     return {name: file_hash(root, name) for name in names}
 
 
@@ -90,6 +94,68 @@ def current(root, hashes):
         return all(file_hash(root, name) == h for name, h in hashes.items())
     except Fault:
         return False
+
+
+def initial_packet_refs(context, role, source_refs, baseline_refs):
+    """Known inputs shared by planning and dispatch; future artifacts are added later."""
+    return ([name for name in ('AGENTS.md', 'WORKING_STYLE.md') if name in baseline_refs]
+            + role.get('skill_refs', [])
+            + [context['goal_ref'], context['story_ref'], context['task_ref'],
+               role['profile_ref'], role['contract_ref']] + list(source_refs))
+
+
+def packet_documents(root, refs, expected_hashes=None):
+    """Read bounded documents without persisting their content or relaxing runtime checks."""
+    expected_hashes = expected_hashes or {}
+    documents, characters = [], 0
+    for name in dict.fromkeys(refs):
+        path = ref(root, name)
+        require(path.stat().st_size <= PACKET_MAX_DOCUMENT_BYTES, 'CONTEXT_TOO_LARGE')
+        content = path.read_bytes()
+        require(len(content) <= PACKET_MAX_DOCUMENT_BYTES, 'CONTEXT_TOO_LARGE')
+        value = hashlib.sha256(content).hexdigest()
+        require(name not in expected_hashes or expected_hashes[name] == value,
+                'DEPENDENCY_ARTIFACT_DRIFT')
+        text = content.decode('utf-8', errors='replace')
+        characters += len(text)
+        require(characters <= PACKET_MAX_TEXT_CHARACTERS, 'CONTEXT_TOO_LARGE')
+        documents.append({'ref': name, 'sha256': value, 'text': text})
+    return documents
+
+
+def execution_cost_coverage(state, events):
+    """One coverage calculation for JSON metrics and the human-readable trace."""
+    attempts = [a for d in state['assignments'].values() for a in d['attempts']]
+    usage = [a.get('usage') for a in attempts]
+    known = [u for u in usage if isinstance(u, dict)
+             and type(u.get('input_tokens')) is int and u['input_tokens'] >= 0
+             and type(u.get('output_tokens')) is int and u['output_tokens'] >= 0]
+    subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in known)
+    # Failed/interrupted reviews can have requests without completed handoff records.
+    review_requests = sum(e['event_type'] == 'REVIEW_INVOCATION_REQUESTED' for e in events)
+    reviews = [h['review'] for h in state['handoffs'].values() if isinstance(h.get('review'), dict)]
+    review_usage = [r.get('usage') for r in reviews]
+    review_known = [u for u in review_usage if isinstance(u, dict)
+                    and set(u) == {'input_tokens', 'output_tokens'}
+                    and all(type(v) is int and v >= 0 for v in u.values())]
+    review_subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in review_known)
+    review_missing = max(0, review_requests - len(review_known))
+    review_coverage = ('not_applicable' if not review_requests else
+                       'complete' if not review_missing else
+                       'partial' if review_known else 'unknown')
+    return {
+        'known_assignment_usage_count': len(known),
+        'unknown_assignment_usage_count': len(usage) - len(known),
+        'assignment_token_known_subtotal': subtotal if known else None,
+        'review_attempt_count': review_requests,
+        'review_usage_known_count': len(review_known),
+        'review_usage_unknown_count': review_missing,
+        'review_token_known_subtotal': review_subtotal if review_known else None,
+        'review_token_coverage': review_coverage,
+        'known_runtime_token_subtotal': (subtotal + review_subtotal) if known or review_known else None,
+        # Failures, coordinator, host overhead and native children are not fully accounted for.
+        'end_to_end_token_total': None,
+    }
 
 
 def overlaps(left, right):
@@ -139,26 +205,77 @@ def validate_registry(registry, policy):
     return roles, nodes
 
 
+def require_task_page(root, task_ref, binding):
+    """An explicitly targeted Task cannot silently become an ordinary implementation."""
+    lines = ref(root, task_ref).read_text(encoding='utf-8').splitlines()
+    if not lines or lines[0] != '---':
+        return
+    header = lines[1:lines.index('---', 1)] if '---' in lines[1:] else lines[1:]
+    values = [line.partition(':')[2].strip() for line in header if line.startswith('existing_page_id:')]
+    if values:
+        require(len(values) == 1 and isinstance(binding, dict), 'PAGE_PREFLIGHT_REQUIRED')
+        require(identifier(values[0]) == binding.get('page_id'), 'PAGE_PREFLIGHT_TARGET_MISMATCH')
+
+
+def checked_page_inputs(root, binding, task_ref, goal_ref):
+    """Recheck the saved before-change card against live project inputs, before planning."""
+    from check_ui_contracts import preflight
+
+    fields = {'page_id', 'pack_ref', 'facts_ref', 'report_ref', 'evidence_ref', 'card_ref'}
+    require(isinstance(binding, dict) and set(binding) == fields, 'PAGE_PREFLIGHT_FIELDS')
+    identifier(binding['page_id'])
+    for field in fields - {'page_id'}:
+        ref(root, binding[field])
+    pack = read(root, binding['pack_ref'])
+    require(isinstance(pack, dict) and pack.get('goal_ref') == goal_ref, 'PAGE_PREFLIGHT_GOAL')
+    card = preflight(root, binding['page_id'], task_ref, binding['pack_ref'],
+                     binding['facts_ref'], binding['report_ref'], binding['evidence_ref'])
+    require(card['status'] == 'PASS', 'PAGE_PREFLIGHT_BLOCKED')
+    require(read(root, binding['card_ref']) == card, 'PAGE_PREFLIGHT_CARD_STALE')
+    # The packet carries the small card and normal pack sources. Keep raw
+    # reports and their snapshot as freshness anchors outside the packet.
+    pack_inputs = [entry['ref'] for entries in pack['sources'].values() for entry in entries]
+    return list(dict.fromkeys([binding['card_ref'], binding['pack_ref'],
+                               *pack['dependencies'], *pack_inputs]))
+
+
 def make_plan(root, context_ref, registry_ref, policy_ref):
     c, registry, policy = read(root, context_ref), read(root, registry_ref), read(root, policy_ref)
     roles, steps = validate_registry(registry, policy)
-    require(set(c) - {'verification'} == {'schema', 'run_id', 'goal_ref', 'story_ref', 'task_ref', 'signals', 'signal_evidence', 'inputs', 'scopes', 'authorization_ref', 'sample_kind'}, 'CONTEXT_FIELDS')
+    require(set(c) - {'verification', 'existing_page'} == {'schema', 'run_id', 'goal_ref', 'story_ref', 'task_ref', 'signals', 'signal_evidence', 'inputs', 'scopes', 'authorization_ref', 'sample_kind'}, 'CONTEXT_FIELDS')
     require(c['schema'] == 'task-context/v1', 'CONTEXT_SCHEMA')
     identifier(c['run_id'])
     require(c['sample_kind'] in ('real', 'fixture'), 'SAMPLE_KIND')
-    require(isinstance(c['signals'], list) and c['signals'] and len(c['signals']) == len(set(c['signals'])), 'SIGNALS_REQUIRED')
+    require(isinstance(c['signals'], list) and c['signals']
+            and all(isinstance(signal, str) and bool(signal) for signal in c['signals'])
+            and len(c['signals']) == len(set(c['signals'])), 'SIGNALS_REQUIRED')
     known = set(policy['signals'])
     require(set(c['signals']) <= known, 'UNKNOWN_SIGNAL')
-    require(set(c['signal_evidence']) == set(c['signals']), 'SIGNAL_EVIDENCE_REQUIRED')
+    require(isinstance(c['signal_evidence'], dict)
+            and set(c['signal_evidence']) == set(c['signals']), 'SIGNAL_EVIDENCE_REQUIRED')
     baseline = [c[k] for k in ('goal_ref', 'story_ref', 'task_ref')] + [context_ref, registry_ref, policy_ref]
     for paths in c['signal_evidence'].values():
-        require(isinstance(paths, list) and paths, 'SIGNAL_EVIDENCE_REQUIRED')
+        require(isinstance(paths, list) and paths
+                and all(isinstance(path, str) and bool(path) for path in paths), 'SIGNAL_EVIDENCE_REQUIRED')
         for name in paths: ref(root, name)
     if c['sample_kind'] == 'real': ref(root, 'AGENTS.md')
     for name in ('AGENTS.md', 'WORKING_STYLE.md'):
         if (root / name).is_file(): baseline.append(name)
     anchor = fingerprint(root, list(dict.fromkeys(baseline)))
-    source_hashes = fingerprint(root, list(dict.fromkeys(c['inputs'] + [p for names in c['signal_evidence'].values() for p in names])))
+    require(isinstance(c['inputs'], list)
+            and all(isinstance(path, str) and bool(path) for path in c['inputs']), 'INPUTS_INVALID')
+    require_task_page(root, c['task_ref'], c.get('existing_page'))
+    page_controls = []
+    page_inputs = []
+    if 'existing_page' in c:
+        binding = c['existing_page']
+        page_inputs = checked_page_inputs(root, binding, c['task_ref'], c['goal_ref'])
+        page_controls = [value for key, value in binding.items() if key != 'page_id']
+        page_controls += ['schema/ui/pages.json', 'schema/ui/list-page.json',
+                          '.agents/skills/frontend-list-contract/SKILL.md']
+        anchor.update(fingerprint(root, page_controls))
+    source_hashes = fingerprint(root, list(dict.fromkeys(c['inputs'] + page_inputs +
+                                [p for names in c['signal_evidence'].values() for p in names])))
     from project_context import ContextError, bound_story_inputs
     try:
         required_sources = bound_story_inputs(root, c['task_ref'], c['story_ref'])
@@ -200,9 +317,17 @@ def make_plan(root, context_ref, registry_ref, policy_ref):
         require((root / '.ai/tools/evidence.py').is_file(), 'EVIDENCE_TOOL_REQUIRED')
         anchor.update(fingerprint(root, ['.ai/tools/evidence.py']))
     anchor.update(fingerprint(root, [c['authorization_ref'], auth['confirmation_ref']]))
+    bound_config = [registry_ref, policy_ref] + page_controls
     for entry in roles.values():
         if entry['enabled']:
-            anchor.update(fingerprint(root, [entry['contract_ref'], entry['profile_ref']] + entry.get('skill_refs', [])))
+            config_refs = [entry['contract_ref'], entry['profile_ref']] + entry.get('skill_refs', [])
+            anchor.update(fingerprint(root, config_refs))
+            bound_config.extend(config_refs)
+    # Compare the actual paths accepted by ref(), so ./ and repeated separators
+    # cannot give the same configuration file a writable alias.
+    config_paths = [ref(root, path).as_posix() for path in bound_config]
+    writable_paths = [ref(root, path, False).as_posix() for path in auth['write_paths']]
+    require(not overlaps(writable_paths, config_paths), 'CONFIG_WRITE_SCOPE_CONFLICT')
     selected = [n for n in steps if set(n['signals']) & set(c['signals'])]
     selected_names = {n['id'] for n in selected}
     assignments, used = {}, set()
@@ -219,6 +344,7 @@ def make_plan(root, context_ref, registry_ref, policy_ref):
              'depends_on': [dep for dep in spec['depends_on'] if dep in selected_names],
              'status': 'proposed', 'attempt': 0, 'attempts': [], 'result_refs': [], 'reason': None,
              'profile_ref': entry['profile_ref'], 'contract_ref': entry['contract_ref'], 'skill_refs': entry.get('skill_refs', [])}
+        packet_documents(root, initial_packet_refs(c, d, source_hashes, anchor))
         assignments[spec['id']] = d; used.add(role)
     require(assignments, 'EMPTY_PLAN')
     protected = bool({'production', 'destructive', 'sensitive_permission'} & set(c['signals']))
@@ -364,23 +490,68 @@ class Engine:
                 continue
         return ready
 
+    def dependency_manifest(self, s, name):
+        """Describe current transitive inputs without creating execution state.
+
+        Handoff reviews may precede completion of other dependencies. Their
+        partial manifests exclude old results retained by retry for history.
+        """
+        assignments = s['assignments']
+        ordered, visiting, done = [], set(), set()
+
+        def visit(node):
+            require(node in assignments, 'UNKNOWN_DEPENDENCY')
+            require(node not in visiting, 'DEPENDENCY_CYCLE')
+            if node in done:
+                return
+            visiting.add(node)
+            for dependency in assignments[node]['depends_on']:
+                visit(dependency)
+            visiting.remove(node); done.add(node); ordered.append(node)
+
+        visit(name)
+        ancestors, checked, complete = [], {}, True
+        for node in ordered[:-1]:
+            assignment = assignments[node]
+            results = {}
+            if assignment['status'] == 'completed':
+                attempt = assignment['attempt']
+                attempts = assignment['attempts']
+                require(type(attempt) is int and attempt > 0 and attempts
+                        and attempts[-1]['attempt'] == attempt
+                        and attempts[-1]['status'] == 'completed', 'DEPENDENCY_ATTEMPT_INVALID')
+                results = assignment['result_refs']
+                require(isinstance(results, dict) and results, 'DEPENDENCY_ARTIFACTS_REQUIRED')
+                for path, value in results.items():
+                    require(isinstance(value, str) and DIGEST.fullmatch(value), 'DEPENDENCY_ARTIFACT_HASH')
+                    require(path not in checked or checked[path] == value, 'DEPENDENCY_ARTIFACT_CONFLICT')
+                    require(file_hash(self.root, path) == value, 'DEPENDENCY_ARTIFACT_DRIFT')
+                    checked[path] = value
+            else:
+                complete = False
+            ancestors.append({'delegation_id': node, 'attempt': assignment['attempt'],
+                              'status': assignment['status'], 'result_refs': dict(results)})
+        return {'schema': 'collaboration-dependency-manifest/v1', 'complete': complete,
+                'ancestors': ancestors, 'checked_hashes': checked}
+
     def packet(self, s, name, review=None):
         d = s['assignments'][name]
-        refs = [x for x in ('AGENTS.md','WORKING_STYLE.md') if x in s['anchors']] + d.get('skill_refs', []) + [s['goal_ref'], s['story_ref'], s['task_ref'], d['profile_ref'], d['contract_ref']] + list(s['source_hashes'])
+        manifest = self.dependency_manifest(s, name)
+        require(review is not None or manifest['complete'], 'DEPENDENCY_INCOMPLETE')
+        refs = initial_packet_refs(s, d, s['source_hashes'], s['anchors'])
+        refs.extend(manifest['checked_hashes'])
         for h in s['handoffs'].values():
             if h['to_delegation'] == name:
                 refs.extend(h['artifacts'])
-        # Context is sent to the authorized engine, never persisted as chat logs.
-        docs = []
-        for name_ref in dict.fromkeys(refs):
-            p = ref(self.root, name_ref)
-            require(p.stat().st_size <= 128000, 'CONTEXT_TOO_LARGE')
-            docs.append({'ref': name_ref, 'sha256': file_hash(self.root, name_ref), 'text': p.read_text(errors='replace')})
-        require(sum(len(x['text']) for x in docs) <= 500000, 'CONTEXT_TOO_LARGE')
-        return {'run_id': self.run_id, 'delegation_id': name, 'attempt': d['attempt'], 'role': d['role'],
+        # Actual handoff/ancestor artifacts were unknown at planning and are checked here.
+        docs = packet_documents(self.root, refs, manifest['checked_hashes'])
+        return {'run_id': self.run_id, 'goal_ref': s['goal_ref'], 'story_ref': s['story_ref'],
+                'task_ref': s['task_ref'], 'sample_kind': s['sample_kind'],
+                'delegation_id': name, 'attempt': d['attempt'], 'role': d['role'],
                 'capability': d['capability'], 'phase': 'handoff_review' if review else d['phase'],
                 'deliverable': d['deliverable'], 'write_paths': [] if review else d['write_paths'],
                 'context_hash': s['context_hash'], 'documents': docs, 'review': review,
+                'assignment_ids': list(s['assignments']), 'dependency_manifest': manifest,
                 'limitations': ['No production/database operations', 'No delegation or external side effects',
                                 'Return scoped file changes; never claim tests ran without tool evidence']}
 
@@ -599,7 +770,11 @@ class Engine:
             ), 'REVIEW_USAGE_INVALID')
             require(answer['decision'] in ('accepted', 'changes_requested', 'rejected'), 'REVIEW_DECISION')
             identifier(answer['reason_code'])
-            require(isinstance(answer['evidence_refs'], list) and set(answer['evidence_refs']) >= set(h['artifacts']), 'REVIEW_EVIDENCE_REQUIRED')
+            refs = answer['evidence_refs']
+            require(isinstance(refs, list) and bool(refs)
+                    and all(isinstance(ref, str) and bool(ref) for ref in refs)
+                    and len(refs) == len(set(refs))
+                    and set(refs) >= set(h['artifacts']), 'REVIEW_EVIDENCE_REQUIRED')
             with self.lock():
                 s = self.load(); live = s['handoffs'][hid]
                 require(digest(live) == before_hash, 'REVIEW_CONCURRENT_CHANGE')
@@ -927,12 +1102,15 @@ class Engine:
         for row in rows:
             e = row['event']
             text.append(f"| {e['occurred_at']} | {e['event_type']} | {e['delegation_id'] or '-'} | {e['state_after'] or '-'} | {e['source_kind']} / {e['verification_status']} |")
-        attempts = [a for d in s['assignments'].values() for a in d['attempts']]
-        known = [a['usage'] for a in attempts if a.get('usage') is not None]
-        subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in known)
+        coverage = execution_cost_coverage(s, [row['event'] for row in rows])
+        def measured(value):
+            return 'unknown' if value is None else str(value)
+        attempts = coverage['known_assignment_usage_count'] + coverage['unknown_assignment_usage_count']
         text += ['', '## Execution cost coverage',
-                 f'Assignment Token subtotal: {subtotal if known else "unknown"}; measured attempts: {len(known)}/{len(attempts)}.',
-                 'Review-session usage is not aggregated by this candidate; end-to-end total and savings remain unknown.',
+                 f"Assignment Token subtotal: {measured(coverage['assignment_token_known_subtotal'])}; measured attempts: {coverage['known_assignment_usage_count']}/{attempts}.",
+                 f"Review Token subtotal: {measured(coverage['review_token_known_subtotal'])}; measured reviews: {coverage['review_usage_known_count']}/{coverage['review_attempt_count']}; coverage: {coverage['review_token_coverage']}.",
+                 f"Known runtime Token subtotal: {measured(coverage['known_runtime_token_subtotal'])}; end-to-end total: {measured(coverage['end_to_end_token_total'])}.",
+                 'Savings remain unknown; failed calls, coordinator, host overhead and native children are not fully accounted for.',
                  'No independent user acceptance or performance benefit is inferred.']
         text += ['', '## Findings'] + ([f'- `{x}`' for x in result['findings']] or ['No structural findings; no business acceptance inferred.'])
         text += ['', '## Evidence boundary', 'Fixture receipts verify protocol behavior only. Local files are not an authenticated audit system.', 'No prompts, responses, credentials or raw errors are included. Artifacts are authorized project outputs, not chat logs.']

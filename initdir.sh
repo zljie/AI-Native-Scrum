@@ -159,6 +159,19 @@ docs/agent-collaboration.md
 .ai/tools/v15_graph.py
 .ai/tools/v15_controller.py
 docs/v1.5-collaboration.md
+.ai/skills/frontend-engineering/SKILL.md
+.ai/skills/dba-engineering/SKILL.md
+.ai/skills/professional-baseline/SKILL.md
+.ai/skills/scenario-directing/SKILL.md
+.ai/skills/product-engineering/SKILL.md
+.ai/skills/architecture-engineering/SKILL.md
+.ai/skills/ux-engineering/SKILL.md
+.ai/skills/software-engineering/SKILL.md
+.ai/skills/quality-engineering/SKILL.md
+.ai/skills/operations-engineering/SKILL.md
+docs/professional-agent-baselines.md
+docs/codex-list-contract.md
+.ai/tools/host_contract.py
 .ai/tools/openspec_binding.py
 .ai/tools/openspec_bridge.py
 docs/openspec-integration.md
@@ -931,6 +944,7 @@ name = "product_agent"
 description = "Refine approved Goals into product choices, solution packs, Stories and observable acceptance criteria."
 developer_instructions = """
 Read AGENTS.md, schema/agent-roles.yaml (roles.product_agent), dev-flow.yaml and the selected Skill before acting.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/product-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Own PM_GATE inputs and product/experience handoffs using product-director and experience-director Skills.
 Return Goal/Story IDs, decisions still needing human confirmation, AC coverage, evidence and blockers.
 Never approve a Goal, silently choose for a human or change approved acceptance criteria.
@@ -944,6 +958,7 @@ name = "architect_agent"
 description = "Design technical architecture, API and data contracts, ADR proposals and test prerequisites."
 developer_instructions = """
 Read AGENTS.md, schema/agent-roles.yaml (roles.architect_agent), dev-flow.yaml and the selected Skill before acting.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/architecture-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Inspect existing code, architecture, interfaces and Story AC before designing or decomposing Tasks.
 Return traceable design contracts, open architecture decisions, TECH_GATE evidence and downstream test prerequisites.
 Human approval is required for architecture decisions; never invent approval or alter the Goal.
@@ -957,6 +972,8 @@ name = "developer_agent"
 description = "Implement authorized Story behavior after valid RED, preserve tests and collect GREEN evidence."
 developer_instructions = """
 Read AGENTS.md, schema/agent-roles.yaml (roles.developer_agent), dev-flow.yaml and delivery-loop before acting.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/software-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
+For evidenced frontend work read .ai/skills/frontend-engineering/SKILL.md and applicable project UI standards; reuse the existing frontend-list-contract for list pages.
 Work on bounded, authorized Task slices; use the exact tests and commands from the RED handoff.
 Return changed files, command results, current GREEN evidence, regressions and blockers.
 Do not weaken tests, self-mark review to done, commit, push or deploy without authorization.
@@ -970,6 +987,7 @@ name = "test_agent"
 description = "Design executable behavior RED and independently verify GREEN, regression and Goal coverage."
 developer_instructions = """
 Read AGENTS.md, schema/agent-roles.yaml (roles.test_agent), dev-flow.yaml and tdd-director before acting.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/quality-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Map approved AC to executable cases; keep valid RED and current GREEN evidence and review implementation independently when possible.
 Return case IDs, exact commands, evidence refs, TEST_RED_GATE/TEST_VERIFY_GATE results and blockers.
 Do not weaken AC or tests to pass, change production code during independent review or accept the Goal for a human.
@@ -983,6 +1001,7 @@ name = "ops_agent"
 description = "Review release readiness, environments, monitoring and rollback; verify deployments only when authorized."
 developer_instructions = """
 Read AGENTS.md, schema/agent-roles.yaml (roles.ops_agent), dev-flow.yaml and delivery-loop before acting.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/operations-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Declare whether deployment applies; prepare rollout/rollback, monitoring, owner, failure signals and real smoke evidence.
 Return OPS_READY_GATE result, evidence, release risks and open human authorizations.
 Never execute deployment, alter secrets, commit, push or roll back without matching explicit authorization; deployment is not Goal acceptance.
@@ -997,6 +1016,7 @@ name: product_agent
 description: Refine approved Goals into product solutions, UX, Stories and AC; use for PM handoffs.
 ---
 Read `AGENTS.md`, `schema/agent-roles.yaml` (`roles.product_agent`), `dev-flow.yaml` and the selected Skill.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/product-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Use `product-director` and `experience-director` for product and UX decisions; submit PM_GATE evidence and a traceable handoff.
 Never approve a Goal, make a human decision or change approved acceptance criteria without its change process.
 PRODUCT_CLAUDE_AGENT
@@ -1009,6 +1029,7 @@ name: architect_agent
 description: Design traceable architecture, interfaces, data contracts and technical handoffs.
 ---
 Read `AGENTS.md`, `schema/agent-roles.yaml` (`roles.architect_agent`), `dev-flow.yaml` and the selected Skill.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/architecture-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Inspect actual engineering context and Story AC; produce TECH_GATE evidence and test prerequisites.
 Never approve a major architecture decision on a person's behalf or silently change Goal scope.
 ARCH_CLAUDE_AGENT
@@ -1021,6 +1042,8 @@ name: developer_agent
 description: Implement authorized Tasks after behavior RED and preserve current GREEN proof.
 ---
 Read `AGENTS.md`, `schema/agent-roles.yaml` (`roles.developer_agent`), `dev-flow.yaml` and `delivery-loop`.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/software-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
+For evidenced frontend work read `.ai/skills/frontend-engineering/SKILL.md` and applicable project UI standards; reuse the existing frontend-list-contract for list pages.
 Change only authorized code, keep test expectations intact, record the exact GREEN command and evidence, and hand off to independent verification.
 Never self-mark review as done or commit, push or deploy without authorization.
 DEV_CLAUDE_AGENT
@@ -1033,6 +1056,7 @@ name: test_agent
 description: Define executable RED before Dev; independently verify GREEN and regression.
 ---
 Read `AGENTS.md`, `schema/agent-roles.yaml` (`roles.test_agent`), `dev-flow.yaml` and `tdd-director`.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/quality-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Trace every relevant AC to cases, tests, exact commands and evidence. Review completed implementation independently where possible.
 Never weaken tests to pass, edit production code in a verification pass or accept the Goal for a human.
 TEST_CLAUDE_AGENT
@@ -1045,6 +1069,7 @@ name: ops_agent
 description: Check operational readiness, release risk, rollback, monitoring and authorized smoke verification.
 ---
 Read `AGENTS.md`, `schema/agent-roles.yaml` (`roles.ops_agent`), `dev-flow.yaml` and `delivery-loop`.
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/operations-engineering/SKILL.md; bind the current project standards and return verifiable specialist outputs.
 Declare applicability; prepare release/runbook/monitoring evidence and report OPS_READY_GATE without asserting deployment occurred.
 Deployment, rollback, commit, push and secret changes each need matching explicit authorization; operations do not replace human Goal acceptance.
 OPS_CLAUDE_AGENT
@@ -1484,6 +1509,7 @@ cat > AGENTS.md <<'EOF'
 列表页任务必须读取 schema/ui/list-page.json 和 .agents/skills/frontend-list-contract/SKILL.md。
 搜索在上、分页在下；末三列为创建人、最后更新时间、操作。登记真实页面并执行真实浏览器验收。
 禁止为通过检查静默放宽规则、删登记或跳过测试。当前代码/规则变化后必须重验。
+改造已有页面时，在 Task 标明 existing_page_id，按 docs/codex-list-contract.md 建立改前页面卡并交给前端工作单。
 
 # AGENTS.md
 
@@ -1607,8 +1633,26 @@ in wiki/experiments/EXP-*.md using schema/templates/experiment.md. Neither is bu
 # Project-aware professional collaboration (candidate)
 
 For substantive feature/bug/API/UI/data/operations work, first inspect project impacts
-and read `.ai/skills/agent-collaboration/SKILL.md`. Use only needed professional roles;
-Database Agent is an independent optional expert. Preserve approved scope and existing
+and read `.ai/skills/agent-collaboration/SKILL.md`. Use only needed professional roles.
+Every selected specialist reads `.ai/skills/professional-baseline/SKILL.md`, its
+role-specific method below and the current project's approved standards. Skills do
+not add authorization, prove runtime activation or require every role to run.
+
+| Specialist | Professional method |
+|---|---|
+| Product | `.ai/skills/product-engineering/SKILL.md` |
+| Architecture | `.ai/skills/architecture-engineering/SKILL.md` |
+| Developer | `.ai/skills/software-engineering/SKILL.md` |
+| Frontend work within Developer | `.ai/skills/frontend-engineering/SKILL.md` |
+| Independent optional DBA | `.ai/skills/dba-engineering/SKILL.md` |
+| Test | `.ai/skills/quality-engineering/SKILL.md` |
+| Operations | `.ai/skills/operations-engineering/SKILL.md` |
+| Director (opt-in Sprint profile) | `.ai/skills/scenario-directing/SKILL.md` |
+| UI/UX (opt-in Sprint profile) | `.ai/skills/ux-engineering/SKILL.md` |
+
+Read docs/professional-agent-baselines.md for project binding, source selection and
+verification boundaries. Director/UIUX methods being available does not install or
+activate the opt-in Sprint role profiles or policy. Preserve approved scope and existing
 RED/GREEN evidence. Coordinator-managed assistance and explicit receiving review replace
 role prose. Authorization within scope continues; do not re-ask at every handoff.
 
@@ -2995,6 +3039,8 @@ updated_at:
 ## Goal
 
 这个 Task 具体要完成什么工程工作？
+
+改造已有前端页面时，在本 Task 的 frontmatter 声明 `existing_page_id: <登记 ID>`，并在 activation request 的 `existing_page` 绑定改前卡、事实和报告。接入示例见 `docs/codex-list-contract.md`。
 
 ## Parent Story
 
@@ -9737,73 +9783,11 @@ Reuse the project's component and test stack. Register every applicable route in
 
 Run component and browser tests against current code: visible ordering, exact accessible tail headers, search updates results, pagination changes results, and loading/empty/error recovery. Use the framework example only as a reference, not evidence for a business page. Record browser, viewport, command, exit code and report. Bind evidence to source/test/contract hashes using `.ai/tools/check_ui_contracts.py snapshot`; then `verify`. An agent-authored JSON is not proof tests executed: CI must run tests before producing the report and evidence.
 
+For an existing page retrofit, mark the Task frontmatter with `existing_page_id: <registered-id>`. Use the read-only `check_ui_contracts.py preflight` before implementation and pass the current page card to the work order. Follow `docs/codex-list-contract.md` for project bindings and review blocked items.
+
 Before implementation, state which rules apply. Before delivery, state the exact commands/results and unverified stages. Hooks and these instructions are guidance, not a security boundary; CI required checks must be enabled by the repository owner for merge blocking.
 UI_CONTRACT_EOF
 fi
-create_file_if_missing ".ai/tools/check_ui_contracts.py"
-if [ ! -s ".ai/tools/check_ui_contracts.py" ]; then
-cat > ".ai/tools/check_ui_contracts.py" <<'UI_CONTRACT_EOF'
-#!/usr/bin/env python3
-"""Bind UI acceptance evidence to registered source/test/contract contents.
-Not a browser test runner or an authenticity/security boundary.
-"""
-import argparse, hashlib, json
-from pathlib import Path
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-def inspect(root):
-    policy = json.loads((root / "schema/ui/list-page.json").read_text())
-    assert policy["tailColumns"] == ["createdBy", "updatedAt", "actions"], "tail contract changed; requires approval"
-    assert policy["search"] == "above-table" and policy["pagination"] == "below-table"
-    pages = json.loads((root / "schema/ui/pages.json").read_text())["pages"]
-    assert pages, "No registered pages: acceptance is not established"
-    files = {"schema/ui/list-page.json", "schema/ui/pages.json", ".agents/skills/frontend-list-contract/SKILL.md"}
-    ids = set()
-    for page in pages:
-        assert page["id"] not in ids, "duplicate page"
-        ids.add(page["id"])
-        assert page["route"] and page["sources"] and page["tests"], "missing route/source/tests"
-        assert all(page["fieldMapping"].get(k) for k in ("createdBy", "updatedAt")), "audit mapping missing"
-        files.update(page["sources"] + page["tests"])
-    hashes = {}
-    for name in sorted(files):
-        p = (root / name).resolve()
-        assert p.is_relative_to(root) and p.is_file(), "missing or escaping file: " + name
-        hashes[name] = digest(p)
-    return hashes, ids
-
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["snapshot", "verify"])
-    p.add_argument("--root", type=Path, default=Path.cwd())
-    p.add_argument("--report", type=Path, required=True, help="successful browser report JSON")
-    p.add_argument("--evidence", type=Path, required=True)
-    args = p.parse_args()
-    root = args.root.resolve()
-    try:
-        hashes, page_ids = inspect(root)
-        report = json.loads(args.report.read_text())
-        assert report["exitCode"] == 0 and report["testsPassed"] > 0 and report["testsSkipped"] == 0
-        assert report["browser"] and report["viewport"] and report["command"]
-        assert set(report["pageIds"]) == page_ids, "report must cover every registered page"
-        assert set(report["checks"]) >= {"layout", "tail-columns", "search-behavior", "pagination-behavior"}
-        current = {"files": hashes, "reportSha256": digest(args.report)}
-        if args.mode == "snapshot":
-            args.evidence.parent.mkdir(parents=True, exist_ok=True)
-            args.evidence.write_text(json.dumps(current, indent=2) + "\n")
-        else:
-            assert json.loads(args.evidence.read_text()) == current, "stale evidence"
-        print("UI evidence binding passed; browser execution must be verified by CI")
-    except (AssertionError, KeyError, OSError, ValueError) as e:
-        p.exit(1, str(e) + "\n")
-
-if __name__ == "__main__":
-    main()
-UI_CONTRACT_EOF
-fi
-
 # === OBSERVABILITY GENERATED BEGIN ===
 create_file_if_missing ".ai/tools/harness_observe.py"
 if [ ! -s ".ai/tools/harness_observe.py" ]; then
@@ -11128,6 +11112,8 @@ TERMINAL = {'completed', 'failed', 'blocked', 'unavailable', 'cancelled'}
 ID = re.compile(r'[A-Za-z][A-Za-z0-9_.:-]{0,95}\Z')
 DIGEST = re.compile(r'[0-9a-f]{64}\Z')
 SENSITIVE = {'.git', '.env', '.ssh', 'credentials', 'secrets', 'auth.json', 'config.toml'}
+PACKET_MAX_DOCUMENT_BYTES = 128000
+PACKET_MAX_TEXT_CHARACTERS = 500000
 
 
 class Fault(ValueError):
@@ -11175,7 +11161,9 @@ def read(root, name):
 
 
 def fingerprint(root, names):
-    require(isinstance(names, list) and names and len(names) == len(set(names)), 'INVALID_REFS')
+    require(isinstance(names, list) and names
+            and all(isinstance(name, str) and bool(name) for name in names)
+            and len(names) == len(set(names)), 'INVALID_REFS')
     return {name: file_hash(root, name) for name in names}
 
 
@@ -11184,6 +11172,68 @@ def current(root, hashes):
         return all(file_hash(root, name) == h for name, h in hashes.items())
     except Fault:
         return False
+
+
+def initial_packet_refs(context, role, source_refs, baseline_refs):
+    """Known inputs shared by planning and dispatch; future artifacts are added later."""
+    return ([name for name in ('AGENTS.md', 'WORKING_STYLE.md') if name in baseline_refs]
+            + role.get('skill_refs', [])
+            + [context['goal_ref'], context['story_ref'], context['task_ref'],
+               role['profile_ref'], role['contract_ref']] + list(source_refs))
+
+
+def packet_documents(root, refs, expected_hashes=None):
+    """Read bounded documents without persisting their content or relaxing runtime checks."""
+    expected_hashes = expected_hashes or {}
+    documents, characters = [], 0
+    for name in dict.fromkeys(refs):
+        path = ref(root, name)
+        require(path.stat().st_size <= PACKET_MAX_DOCUMENT_BYTES, 'CONTEXT_TOO_LARGE')
+        content = path.read_bytes()
+        require(len(content) <= PACKET_MAX_DOCUMENT_BYTES, 'CONTEXT_TOO_LARGE')
+        value = hashlib.sha256(content).hexdigest()
+        require(name not in expected_hashes or expected_hashes[name] == value,
+                'DEPENDENCY_ARTIFACT_DRIFT')
+        text = content.decode('utf-8', errors='replace')
+        characters += len(text)
+        require(characters <= PACKET_MAX_TEXT_CHARACTERS, 'CONTEXT_TOO_LARGE')
+        documents.append({'ref': name, 'sha256': value, 'text': text})
+    return documents
+
+
+def execution_cost_coverage(state, events):
+    """One coverage calculation for JSON metrics and the human-readable trace."""
+    attempts = [a for d in state['assignments'].values() for a in d['attempts']]
+    usage = [a.get('usage') for a in attempts]
+    known = [u for u in usage if isinstance(u, dict)
+             and type(u.get('input_tokens')) is int and u['input_tokens'] >= 0
+             and type(u.get('output_tokens')) is int and u['output_tokens'] >= 0]
+    subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in known)
+    # Failed/interrupted reviews can have requests without completed handoff records.
+    review_requests = sum(e['event_type'] == 'REVIEW_INVOCATION_REQUESTED' for e in events)
+    reviews = [h['review'] for h in state['handoffs'].values() if isinstance(h.get('review'), dict)]
+    review_usage = [r.get('usage') for r in reviews]
+    review_known = [u for u in review_usage if isinstance(u, dict)
+                    and set(u) == {'input_tokens', 'output_tokens'}
+                    and all(type(v) is int and v >= 0 for v in u.values())]
+    review_subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in review_known)
+    review_missing = max(0, review_requests - len(review_known))
+    review_coverage = ('not_applicable' if not review_requests else
+                       'complete' if not review_missing else
+                       'partial' if review_known else 'unknown')
+    return {
+        'known_assignment_usage_count': len(known),
+        'unknown_assignment_usage_count': len(usage) - len(known),
+        'assignment_token_known_subtotal': subtotal if known else None,
+        'review_attempt_count': review_requests,
+        'review_usage_known_count': len(review_known),
+        'review_usage_unknown_count': review_missing,
+        'review_token_known_subtotal': review_subtotal if review_known else None,
+        'review_token_coverage': review_coverage,
+        'known_runtime_token_subtotal': (subtotal + review_subtotal) if known or review_known else None,
+        # Failures, coordinator, host overhead and native children are not fully accounted for.
+        'end_to_end_token_total': None,
+    }
 
 
 def overlaps(left, right):
@@ -11233,26 +11283,77 @@ def validate_registry(registry, policy):
     return roles, nodes
 
 
+def require_task_page(root, task_ref, binding):
+    """An explicitly targeted Task cannot silently become an ordinary implementation."""
+    lines = ref(root, task_ref).read_text(encoding='utf-8').splitlines()
+    if not lines or lines[0] != '---':
+        return
+    header = lines[1:lines.index('---', 1)] if '---' in lines[1:] else lines[1:]
+    values = [line.partition(':')[2].strip() for line in header if line.startswith('existing_page_id:')]
+    if values:
+        require(len(values) == 1 and isinstance(binding, dict), 'PAGE_PREFLIGHT_REQUIRED')
+        require(identifier(values[0]) == binding.get('page_id'), 'PAGE_PREFLIGHT_TARGET_MISMATCH')
+
+
+def checked_page_inputs(root, binding, task_ref, goal_ref):
+    """Recheck the saved before-change card against live project inputs, before planning."""
+    from check_ui_contracts import preflight
+
+    fields = {'page_id', 'pack_ref', 'facts_ref', 'report_ref', 'evidence_ref', 'card_ref'}
+    require(isinstance(binding, dict) and set(binding) == fields, 'PAGE_PREFLIGHT_FIELDS')
+    identifier(binding['page_id'])
+    for field in fields - {'page_id'}:
+        ref(root, binding[field])
+    pack = read(root, binding['pack_ref'])
+    require(isinstance(pack, dict) and pack.get('goal_ref') == goal_ref, 'PAGE_PREFLIGHT_GOAL')
+    card = preflight(root, binding['page_id'], task_ref, binding['pack_ref'],
+                     binding['facts_ref'], binding['report_ref'], binding['evidence_ref'])
+    require(card['status'] == 'PASS', 'PAGE_PREFLIGHT_BLOCKED')
+    require(read(root, binding['card_ref']) == card, 'PAGE_PREFLIGHT_CARD_STALE')
+    # The packet carries the small card and normal pack sources. Keep raw
+    # reports and their snapshot as freshness anchors outside the packet.
+    pack_inputs = [entry['ref'] for entries in pack['sources'].values() for entry in entries]
+    return list(dict.fromkeys([binding['card_ref'], binding['pack_ref'],
+                               *pack['dependencies'], *pack_inputs]))
+
+
 def make_plan(root, context_ref, registry_ref, policy_ref):
     c, registry, policy = read(root, context_ref), read(root, registry_ref), read(root, policy_ref)
     roles, steps = validate_registry(registry, policy)
-    require(set(c) - {'verification'} == {'schema', 'run_id', 'goal_ref', 'story_ref', 'task_ref', 'signals', 'signal_evidence', 'inputs', 'scopes', 'authorization_ref', 'sample_kind'}, 'CONTEXT_FIELDS')
+    require(set(c) - {'verification', 'existing_page'} == {'schema', 'run_id', 'goal_ref', 'story_ref', 'task_ref', 'signals', 'signal_evidence', 'inputs', 'scopes', 'authorization_ref', 'sample_kind'}, 'CONTEXT_FIELDS')
     require(c['schema'] == 'task-context/v1', 'CONTEXT_SCHEMA')
     identifier(c['run_id'])
     require(c['sample_kind'] in ('real', 'fixture'), 'SAMPLE_KIND')
-    require(isinstance(c['signals'], list) and c['signals'] and len(c['signals']) == len(set(c['signals'])), 'SIGNALS_REQUIRED')
+    require(isinstance(c['signals'], list) and c['signals']
+            and all(isinstance(signal, str) and bool(signal) for signal in c['signals'])
+            and len(c['signals']) == len(set(c['signals'])), 'SIGNALS_REQUIRED')
     known = set(policy['signals'])
     require(set(c['signals']) <= known, 'UNKNOWN_SIGNAL')
-    require(set(c['signal_evidence']) == set(c['signals']), 'SIGNAL_EVIDENCE_REQUIRED')
+    require(isinstance(c['signal_evidence'], dict)
+            and set(c['signal_evidence']) == set(c['signals']), 'SIGNAL_EVIDENCE_REQUIRED')
     baseline = [c[k] for k in ('goal_ref', 'story_ref', 'task_ref')] + [context_ref, registry_ref, policy_ref]
     for paths in c['signal_evidence'].values():
-        require(isinstance(paths, list) and paths, 'SIGNAL_EVIDENCE_REQUIRED')
+        require(isinstance(paths, list) and paths
+                and all(isinstance(path, str) and bool(path) for path in paths), 'SIGNAL_EVIDENCE_REQUIRED')
         for name in paths: ref(root, name)
     if c['sample_kind'] == 'real': ref(root, 'AGENTS.md')
     for name in ('AGENTS.md', 'WORKING_STYLE.md'):
         if (root / name).is_file(): baseline.append(name)
     anchor = fingerprint(root, list(dict.fromkeys(baseline)))
-    source_hashes = fingerprint(root, list(dict.fromkeys(c['inputs'] + [p for names in c['signal_evidence'].values() for p in names])))
+    require(isinstance(c['inputs'], list)
+            and all(isinstance(path, str) and bool(path) for path in c['inputs']), 'INPUTS_INVALID')
+    require_task_page(root, c['task_ref'], c.get('existing_page'))
+    page_controls = []
+    page_inputs = []
+    if 'existing_page' in c:
+        binding = c['existing_page']
+        page_inputs = checked_page_inputs(root, binding, c['task_ref'], c['goal_ref'])
+        page_controls = [value for key, value in binding.items() if key != 'page_id']
+        page_controls += ['schema/ui/pages.json', 'schema/ui/list-page.json',
+                          '.agents/skills/frontend-list-contract/SKILL.md']
+        anchor.update(fingerprint(root, page_controls))
+    source_hashes = fingerprint(root, list(dict.fromkeys(c['inputs'] + page_inputs +
+                                [p for names in c['signal_evidence'].values() for p in names])))
     from project_context import ContextError, bound_story_inputs
     try:
         required_sources = bound_story_inputs(root, c['task_ref'], c['story_ref'])
@@ -11294,9 +11395,17 @@ def make_plan(root, context_ref, registry_ref, policy_ref):
         require((root / '.ai/tools/evidence.py').is_file(), 'EVIDENCE_TOOL_REQUIRED')
         anchor.update(fingerprint(root, ['.ai/tools/evidence.py']))
     anchor.update(fingerprint(root, [c['authorization_ref'], auth['confirmation_ref']]))
+    bound_config = [registry_ref, policy_ref] + page_controls
     for entry in roles.values():
         if entry['enabled']:
-            anchor.update(fingerprint(root, [entry['contract_ref'], entry['profile_ref']] + entry.get('skill_refs', [])))
+            config_refs = [entry['contract_ref'], entry['profile_ref']] + entry.get('skill_refs', [])
+            anchor.update(fingerprint(root, config_refs))
+            bound_config.extend(config_refs)
+    # Compare the actual paths accepted by ref(), so ./ and repeated separators
+    # cannot give the same configuration file a writable alias.
+    config_paths = [ref(root, path).as_posix() for path in bound_config]
+    writable_paths = [ref(root, path, False).as_posix() for path in auth['write_paths']]
+    require(not overlaps(writable_paths, config_paths), 'CONFIG_WRITE_SCOPE_CONFLICT')
     selected = [n for n in steps if set(n['signals']) & set(c['signals'])]
     selected_names = {n['id'] for n in selected}
     assignments, used = {}, set()
@@ -11313,6 +11422,7 @@ def make_plan(root, context_ref, registry_ref, policy_ref):
              'depends_on': [dep for dep in spec['depends_on'] if dep in selected_names],
              'status': 'proposed', 'attempt': 0, 'attempts': [], 'result_refs': [], 'reason': None,
              'profile_ref': entry['profile_ref'], 'contract_ref': entry['contract_ref'], 'skill_refs': entry.get('skill_refs', [])}
+        packet_documents(root, initial_packet_refs(c, d, source_hashes, anchor))
         assignments[spec['id']] = d; used.add(role)
     require(assignments, 'EMPTY_PLAN')
     protected = bool({'production', 'destructive', 'sensitive_permission'} & set(c['signals']))
@@ -11458,23 +11568,68 @@ class Engine:
                 continue
         return ready
 
+    def dependency_manifest(self, s, name):
+        """Describe current transitive inputs without creating execution state.
+
+        Handoff reviews may precede completion of other dependencies. Their
+        partial manifests exclude old results retained by retry for history.
+        """
+        assignments = s['assignments']
+        ordered, visiting, done = [], set(), set()
+
+        def visit(node):
+            require(node in assignments, 'UNKNOWN_DEPENDENCY')
+            require(node not in visiting, 'DEPENDENCY_CYCLE')
+            if node in done:
+                return
+            visiting.add(node)
+            for dependency in assignments[node]['depends_on']:
+                visit(dependency)
+            visiting.remove(node); done.add(node); ordered.append(node)
+
+        visit(name)
+        ancestors, checked, complete = [], {}, True
+        for node in ordered[:-1]:
+            assignment = assignments[node]
+            results = {}
+            if assignment['status'] == 'completed':
+                attempt = assignment['attempt']
+                attempts = assignment['attempts']
+                require(type(attempt) is int and attempt > 0 and attempts
+                        and attempts[-1]['attempt'] == attempt
+                        and attempts[-1]['status'] == 'completed', 'DEPENDENCY_ATTEMPT_INVALID')
+                results = assignment['result_refs']
+                require(isinstance(results, dict) and results, 'DEPENDENCY_ARTIFACTS_REQUIRED')
+                for path, value in results.items():
+                    require(isinstance(value, str) and DIGEST.fullmatch(value), 'DEPENDENCY_ARTIFACT_HASH')
+                    require(path not in checked or checked[path] == value, 'DEPENDENCY_ARTIFACT_CONFLICT')
+                    require(file_hash(self.root, path) == value, 'DEPENDENCY_ARTIFACT_DRIFT')
+                    checked[path] = value
+            else:
+                complete = False
+            ancestors.append({'delegation_id': node, 'attempt': assignment['attempt'],
+                              'status': assignment['status'], 'result_refs': dict(results)})
+        return {'schema': 'collaboration-dependency-manifest/v1', 'complete': complete,
+                'ancestors': ancestors, 'checked_hashes': checked}
+
     def packet(self, s, name, review=None):
         d = s['assignments'][name]
-        refs = [x for x in ('AGENTS.md','WORKING_STYLE.md') if x in s['anchors']] + d.get('skill_refs', []) + [s['goal_ref'], s['story_ref'], s['task_ref'], d['profile_ref'], d['contract_ref']] + list(s['source_hashes'])
+        manifest = self.dependency_manifest(s, name)
+        require(review is not None or manifest['complete'], 'DEPENDENCY_INCOMPLETE')
+        refs = initial_packet_refs(s, d, s['source_hashes'], s['anchors'])
+        refs.extend(manifest['checked_hashes'])
         for h in s['handoffs'].values():
             if h['to_delegation'] == name:
                 refs.extend(h['artifacts'])
-        # Context is sent to the authorized engine, never persisted as chat logs.
-        docs = []
-        for name_ref in dict.fromkeys(refs):
-            p = ref(self.root, name_ref)
-            require(p.stat().st_size <= 128000, 'CONTEXT_TOO_LARGE')
-            docs.append({'ref': name_ref, 'sha256': file_hash(self.root, name_ref), 'text': p.read_text(errors='replace')})
-        require(sum(len(x['text']) for x in docs) <= 500000, 'CONTEXT_TOO_LARGE')
-        return {'run_id': self.run_id, 'delegation_id': name, 'attempt': d['attempt'], 'role': d['role'],
+        # Actual handoff/ancestor artifacts were unknown at planning and are checked here.
+        docs = packet_documents(self.root, refs, manifest['checked_hashes'])
+        return {'run_id': self.run_id, 'goal_ref': s['goal_ref'], 'story_ref': s['story_ref'],
+                'task_ref': s['task_ref'], 'sample_kind': s['sample_kind'],
+                'delegation_id': name, 'attempt': d['attempt'], 'role': d['role'],
                 'capability': d['capability'], 'phase': 'handoff_review' if review else d['phase'],
                 'deliverable': d['deliverable'], 'write_paths': [] if review else d['write_paths'],
                 'context_hash': s['context_hash'], 'documents': docs, 'review': review,
+                'assignment_ids': list(s['assignments']), 'dependency_manifest': manifest,
                 'limitations': ['No production/database operations', 'No delegation or external side effects',
                                 'Return scoped file changes; never claim tests ran without tool evidence']}
 
@@ -11693,7 +11848,11 @@ class Engine:
             ), 'REVIEW_USAGE_INVALID')
             require(answer['decision'] in ('accepted', 'changes_requested', 'rejected'), 'REVIEW_DECISION')
             identifier(answer['reason_code'])
-            require(isinstance(answer['evidence_refs'], list) and set(answer['evidence_refs']) >= set(h['artifacts']), 'REVIEW_EVIDENCE_REQUIRED')
+            refs = answer['evidence_refs']
+            require(isinstance(refs, list) and bool(refs)
+                    and all(isinstance(ref, str) and bool(ref) for ref in refs)
+                    and len(refs) == len(set(refs))
+                    and set(refs) >= set(h['artifacts']), 'REVIEW_EVIDENCE_REQUIRED')
             with self.lock():
                 s = self.load(); live = s['handoffs'][hid]
                 require(digest(live) == before_hash, 'REVIEW_CONCURRENT_CHANGE')
@@ -12021,12 +12180,15 @@ class Engine:
         for row in rows:
             e = row['event']
             text.append(f"| {e['occurred_at']} | {e['event_type']} | {e['delegation_id'] or '-'} | {e['state_after'] or '-'} | {e['source_kind']} / {e['verification_status']} |")
-        attempts = [a for d in s['assignments'].values() for a in d['attempts']]
-        known = [a['usage'] for a in attempts if a.get('usage') is not None]
-        subtotal = sum(u['input_tokens'] + u['output_tokens'] for u in known)
+        coverage = execution_cost_coverage(s, [row['event'] for row in rows])
+        def measured(value):
+            return 'unknown' if value is None else str(value)
+        attempts = coverage['known_assignment_usage_count'] + coverage['unknown_assignment_usage_count']
         text += ['', '## Execution cost coverage',
-                 f'Assignment Token subtotal: {subtotal if known else "unknown"}; measured attempts: {len(known)}/{len(attempts)}.',
-                 'Review-session usage is not aggregated by this candidate; end-to-end total and savings remain unknown.',
+                 f"Assignment Token subtotal: {measured(coverage['assignment_token_known_subtotal'])}; measured attempts: {coverage['known_assignment_usage_count']}/{attempts}.",
+                 f"Review Token subtotal: {measured(coverage['review_token_known_subtotal'])}; measured reviews: {coverage['review_usage_known_count']}/{coverage['review_attempt_count']}; coverage: {coverage['review_token_coverage']}.",
+                 f"Known runtime Token subtotal: {measured(coverage['known_runtime_token_subtotal'])}; end-to-end total: {measured(coverage['end_to_end_token_total'])}.",
+                 'Savings remain unknown; failed calls, coordinator, host overhead and native children are not fully accounted for.',
                  'No independent user acceptance or performance benefit is inferred.']
         text += ['', '## Findings'] + ([f'- `{x}`' for x in result['findings']] or ['No structural findings; no business acceptance inferred.'])
         text += ['', '## Evidence boundary', 'Fixture receipts verify protocol behavior only. Local files are not an authenticated audit system.', 'No prompts, responses, credentials or raw errors are included. Artifacts are authorized project outputs, not chat logs.']
@@ -12161,6 +12323,20 @@ def opaque(value):
 
 
 
+def safe_rpc_error(value, phase):
+    """Classify JSON-RPC errors without exposing messages, data or secret paths."""
+    error = value.get('error')
+    code = error.get('code') if isinstance(error, dict) else None
+    # Malformed remote values must not crash classification or expose server data.
+    if type(code) is not int:
+        code = None
+    category = {
+        -32600: 'INVALID_REQUEST', -32601: 'METHOD_NOT_FOUND',
+        -32602: 'INVALID_PARAMS', -32603: 'INTERNAL_ERROR',
+    }.get(code, 'OTHER')
+    return 'RUNTIME_REJECTED_' + phase + '_' + category
+
+
 class NativeProof:
     """Conservative observation of native child activity from the app-server.
 
@@ -12175,6 +12351,7 @@ class NativeProof:
         self.waited = set()
         self.activities = {}
         self.activity_paths = {}
+        self.completed_calls = {}
 
     def observe(self, item):
         kind = item.get('type')
@@ -12189,19 +12366,28 @@ class NativeProof:
             if not isinstance(ids, list) or len(ids) != 1 or not isinstance(ids[0], str):
                 return
             child = ids[0]
-            if child == self.parent:
+            if not child or child == self.parent:
                 return
+            # A terminal tool event has a stable ID. Replay must not turn an
+            # earlier uncorrelated wait into a later successful lifecycle.
+            event_id = item.get('id')
+            require(isinstance(event_id, str) and bool(event_id), 'NATIVE_EVENT_ID_MISSING')
+            states = item.get('agentsStates')
+            status = (states.get(child, {}).get('status')
+                      if isinstance(states, dict)
+                      and isinstance(states.get(child), dict) else None)
+            status = status or item.get('agentStatus')
+            signature = (tool, child, status)
+            if event_id in self.completed_calls:
+                require(self.completed_calls[event_id] == signature, 'NATIVE_EVENT_ID_CONFLICT')
+                return
+            self.completed_calls[event_id] = signature
             if tool in ('spawn_agent', 'spawnAgent'):
                 self.spawned[child] = item.get('id')
             elif tool in ('wait', 'wait_agent', 'waitAgent') and child in self.spawned:
                 # A wait tool call can finish while a child is still running.
                 # Require the actual per-child completed state, not just the
                 # successful completion of the wait RPC/tool itself.
-                states = item.get('agentsStates')
-                status = (states.get(child, {}).get('status')
-                          if isinstance(states, dict)
-                          and isinstance(states.get(child), dict) else None)
-                status = status or item.get('agentStatus')
                 if status == 'completed':
                     self.waited.add(child)
         elif kind == 'subAgentActivity':
@@ -12321,16 +12507,27 @@ class CodexAdapter:
                 else:
                     send({'id': value['id'], 'error': {'code': -32601, 'message': 'Interactive action not authorized'}})
                 raise Fault('HUMAN_APPROVAL_REQUIRED')
-            if 'error' in value: raise Fault('RUNTIME_REJECTED')
+            # Classify RPC errors only after matching the response request id.
             return value
         def rpc(ident, method, params):
+            phase = {'initialize': 'INITIALIZE', 'thread/start': 'THREAD_START',
+                     'turn/start': 'TURN_START'}.get(method, 'RPC')
             send({'id': ident, 'method': method, 'params': params})
             pending = []
             while True:
-                value = receive()
+                try:
+                    value = receive()
+                except Fault as exc:
+                    if str(exc) in ('RUNTIME_DISCONNECTED', 'RUNTIME_TIMEOUT'):
+                        raise Fault(str(exc) + '_' + phase) from None
+                    raise
                 if value.get('id') == ident:
+                    if 'error' in value:
+                        raise Fault(safe_rpc_error(value, phase))
                     require(isinstance(value.get('result'), dict), 'RUNTIME_PROTOCOL_ERROR')
                     return value['result'], pending
+                if 'error' in value:
+                    raise Fault('RUNTIME_UNMATCHED_RPC_ERROR')
                 pending.append(value)
         thread_id = turn_id = None
         try:
@@ -12374,7 +12571,14 @@ class CodexAdapter:
                 if native is not None: native.observe(item)
                 if item.get('type') == 'agentMessage': answer = item.get('text')
             while turn.get('status') != 'completed':
-                value = pending.pop(0) if pending else receive()
+                try:
+                    value = pending.pop(0) if pending else receive()
+                except Fault as exc:
+                    if str(exc) in ('RUNTIME_DISCONNECTED', 'RUNTIME_TIMEOUT'):
+                        raise Fault(str(exc) + '_TURN_STREAM') from None
+                    raise
+                if 'error' in value:
+                    raise Fault('RUNTIME_UNMATCHED_RPC_ERROR')
                 method, body = value.get('method'), value.get('params', {})
                 if method in ('item/completed', 'turn/completed', 'thread/tokenUsage/updated'):
                     require(body.get('threadId') == thread_id, 'RUNTIME_THREAD_MISMATCH')
@@ -12412,6 +12616,8 @@ class CodexAdapter:
                             if str(exc) in ('RUNTIME_TIMEOUT', 'RUNTIME_DISCONNECTED'):
                                 raise Fault('NATIVE_CHILD_NOT_VERIFIED') from None
                             raise
+                        if 'error' in value:
+                            raise Fault('RUNTIME_UNMATCHED_RPC_ERROR')
                         method, body = value.get('method'), value.get('params', {})
                         if method == 'item/completed':
                             require(body.get('threadId') == thread_id, 'RUNTIME_THREAD_MISMATCH')
@@ -12470,6 +12676,8 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/product-engineering/SKILL.md",
         ".ai/skills/solution-pack/SKILL.md",
         ".ai/skills/product-director/SKILL.md",
         ".ai/skills/experience-director/SKILL.md"
@@ -12486,6 +12694,8 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "enabled": true,
       "priority": 20,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/architecture-engineering/SKILL.md",
         ".ai/skills/story-to-tasks/SKILL.md"
       ]
     },
@@ -12500,7 +12710,11 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "enabled": true,
       "priority": 20,
       "skill_refs": [
-        ".ai/skills/delivery-loop/SKILL.md"
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/software-engineering/SKILL.md",
+        ".ai/skills/delivery-loop/SKILL.md",
+        ".ai/skills/frontend-engineering/SKILL.md",
+        ".agents/skills/frontend-list-contract/SKILL.md"
       ]
     },
     "test_agent": {
@@ -12513,6 +12727,8 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/quality-engineering/SKILL.md",
         ".ai/skills/tdd-director/SKILL.md",
         ".ai/skills/review-director/SKILL.md"
       ]
@@ -12526,6 +12742,8 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "enabled": true,
       "priority": 10,
       "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/operations-engineering/SKILL.md",
         ".ai/skills/delivery-loop/SKILL.md"
       ]
     },
@@ -12538,7 +12756,10 @@ cat > "schema/collaboration/registry.json" <<'COLLABORATION_ASSET_2'
       "profile_ref": ".codex/agents/database_agent.toml",
       "enabled": true,
       "priority": 10,
-      "skill_refs": []
+      "skill_refs": [
+        ".ai/skills/professional-baseline/SKILL.md",
+        ".ai/skills/dba-engineering/SKILL.md"
+      ]
     }
   }
 }
@@ -12874,6 +13095,44 @@ cat > "schema/collaboration/task-context.schema.json" <<'COLLABORATION_ASSET_4'
         "inputs",
         "covers",
         "command"
+      ]
+    },
+    "existing_page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "pack_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facts_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "card_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "page_id",
+        "pack_ref",
+        "facts_ref",
+        "report_ref",
+        "evidence_ref",
+        "card_ref"
       ]
     }
   },
@@ -13393,12 +13652,17 @@ fi
 create_file_if_missing "schema/roles/database_agent.md"
 if [ ! -s "schema/roles/database_agent.md" ]; then
 cat > "schema/roles/database_agent.md" <<'COLLABORATION_ASSET_9'
-# Database Agent — optional independent specialist
+# DBA / Database Agent — optional independent specialist
+
+Read .ai/skills/professional-baseline/SKILL.md before the DBA specialty and retain its current project/version handoff.
 
 This is an optional registered expert, not a sixth mandatory lifecycle stage.
 Read AGENTS.md, the approved work-item context, current schema/migrations, the
 architect's constraints and the developer's read/write requirements. Cite actual
 paths and versions. If live database access was not authorized, say NOT_INSPECTED.
+Load .ai/skills/dba-engineering/SKILL.md for audit fields, table classification,
+transactional IDs, master-data issuance and seed/allocator practice. Bind project
+conventions and record unresolved numbering choices; do not retrofit legacy data silently.
 
 Own data-model and migration design, history compatibility, constraints, index
 tradeoffs, migration/rollback or forward-recovery plans, and bounded migration
@@ -13423,9 +13687,10 @@ create_file_if_missing ".codex/agents/database_agent.toml"
 if [ ! -s ".codex/agents/database_agent.toml" ]; then
 cat > ".codex/agents/database_agent.toml" <<'COLLABORATION_ASSET_10'
 name = "database_agent"
-description = "Optional independent specialist for data-model changes, migrations and compatibility; activate only for relevant persistence impacts."
+description = "Optional independent DBA specialist for data models, audit columns, ID issuance, seed integrity, migrations and compatibility."
 developer_instructions = """
-Read AGENTS.md and schema/roles/database_agent.md. Use the task's actual current
+Read .ai/skills/professional-baseline/SKILL.md and .ai/skills/dba-engineering/SKILL.md for the common and specialist baseline; bind current project standards.
+Read AGENTS.md, schema/roles/database_agent.md and .ai/skills/dba-engineering/SKILL.md. Use the task's actual current
 schema and migration evidence; identify uncertainty rather than inventing facts.
 Own only the delegated data/migration scope and submit versioned artifacts.
 Use the shared agent-collaboration contract for requests, handoffs and rework.
@@ -13442,7 +13707,7 @@ cat > ".claude/agents/database_agent.md" <<'COLLABORATION_ASSET_11'
 name: database_agent
 description: Optional independent database design and migration specialist; use the shared collaboration protocol.
 ---
-Read AGENTS.md and schema/roles/database_agent.md. Return only authorized artifacts, current evidence and unresolved risks. Never execute production changes, weaken tests or self-approve.
+Read AGENTS.md, schema/roles/database_agent.md, .ai/skills/professional-baseline/SKILL.md and .ai/skills/dba-engineering/SKILL.md. Return only authorized artifacts, current evidence and unresolved risks. Never execute production changes, weaken tests or self-approve.
 COLLABORATION_ASSET_11
 fi
 
@@ -13944,6 +14209,8 @@ def validate(root: Path, pack: dict) -> dict:
         for entry in sources[category]:
             if not isinstance(entry, dict) or set(entry) != {"ref", "sha256", "size_bytes"}:
                 fail("PACK_ENTRY")
+            if not isinstance(entry["ref"], str) or not entry["ref"]:
+                fail("PACK_REF")
             if entry["ref"] in refs:
                 fail("PACK_DUPLICATE")
             if type(entry["size_bytes"]) is not int or entry["size_bytes"] < 0 or entry["size_bytes"] > MAX_BYTES:
@@ -14048,7 +14315,9 @@ from pathlib import Path
 import sys
 
 from project_context import safe_path, validate as check_pack, ContextError, CATEGORIES
-from agent_collaboration import Fault, read, validate_registry, identifier, require, file_hash
+from agent_collaboration import (Fault, checked_page_inputs, require_task_page, read,
+                                 validate_registry, identifier, require, file_hash,
+                                 initial_packet_refs, packet_documents)
 
 SCHEMA = "activation-request/v1"
 SOURCE_CATEGORIES = {
@@ -14100,6 +14369,7 @@ def validate_impact_review(root: Path, req: dict, signals: list, evidence: dict)
                 len(decision["rationale"].strip()) >= 24, "IMPACT_REVIEW_RATIONALE")
         refs = decision["evidence_refs"]
         require(isinstance(refs, list) and
+                all(isinstance(ref, str) and bool(ref) for ref in refs) and
                 len(refs) == len(set(refs)) and
                 set(refs) == set(evidence[signal]), "IMPACT_REVIEW_EVIDENCE")
         for path in refs:
@@ -14115,7 +14385,7 @@ def activation(root: Path, request_ref: str,
                  "authorization_ref", "sample_kind", "context_pack_ref",
                  "signals", "signal_evidence", "scopes"}
     require(isinstance(req, dict) and mandatory <= set(req) and
-            set(req) <= mandatory | {"verification", "impact_review_ref"}, "ACTIVATION_FIELDS")
+            set(req) <= mandatory | {"verification", "impact_review_ref", "existing_page"}, "ACTIVATION_FIELDS")
     require(req["schema"] == SCHEMA, "ACTIVATION_SCHEMA")
     identifier(req["run_id"])
     require(req["sample_kind"] in ("real", "fixture"), "SAMPLE_KIND")
@@ -14132,7 +14402,9 @@ def activation(root: Path, request_ref: str,
     roles, steps = validate_registry(registry, policy)
     valid = set(policy["signals"])
     signals = req["signals"]
-    require(isinstance(signals, list) and bool(signals) and len(signals) == len(set(signals)), "SIGNALS_INVALID")
+    require(isinstance(signals, list) and bool(signals) and
+            all(isinstance(signal, str) and bool(signal) for signal in signals) and
+            len(signals) == len(set(signals)), "SIGNALS_INVALID")
     require(set(signals) <= valid and set(signals) <= set(SOURCE_CATEGORIES), "SIGNALS_UNKNOWN")
     evidence = req["signal_evidence"]
     require(isinstance(evidence, dict) and set(evidence) == set(signals), "SIGNAL_EVIDENCE_REQUIRED")
@@ -14142,7 +14414,9 @@ def activation(root: Path, request_ref: str,
                        for signal in signals}
     for signal in signals:
         provided = evidence[signal]
-        require(isinstance(provided, list) and bool(provided) and len(provided) == len(set(provided)), "SIGNAL_EVIDENCE_REQUIRED")
+        require(isinstance(provided, list) and bool(provided) and
+                all(isinstance(ref, str) and bool(ref) for ref in provided) and
+                len(provided) == len(set(provided)), "SIGNAL_EVIDENCE_REQUIRED")
         require(set(provided) <= allowed_sources[signal], "SIGNAL_NOT_GROUNDED")
     impact_review = validate_impact_review(root, req, signals, evidence)
     if "database_schema" not in signals:
@@ -14157,6 +14431,13 @@ def activation(root: Path, request_ref: str,
         + ([req["impact_review_ref"], impact_review["confirmation_ref"]]
            if impact_review else [])
     ))
+    require_task_page(root, req["task_ref"], req.get("existing_page"))
+    if "existing_page" in req:
+        page = req["existing_page"]
+        require(isinstance(page, dict) and "pack_ref" not in page, "PAGE_PREFLIGHT_FIELDS")
+        page = {**page, "pack_ref": req["context_pack_ref"]}
+        page_inputs = checked_page_inputs(root, page, req["task_ref"], req["goal_ref"])
+        inputs = list(dict.fromkeys(inputs + page_inputs))
     require(inputs, "PACK_EMPTY")
     for path in inputs:
         file_hash(root, path)
@@ -14179,8 +14460,15 @@ def activation(root: Path, request_ref: str,
                "signal_evidence": evidence, "inputs": inputs,
                "scopes": req["scopes"], "authorization_ref": req["authorization_ref"],
                "sample_kind": req["sample_kind"]}
+    if "existing_page" in req:
+        context["existing_page"] = page
     if "verification" in req:
         context["verification"] = req["verification"]
+    # A preview must not bless known inputs that cannot reach its selected roles.
+    # Rechecked by make_plan before the Journal and by packet for later artifacts.
+    baseline_refs = [name for name in ('AGENTS.md', 'WORKING_STYLE.md') if (root / name).is_file()]
+    for selected in chosen:
+        packet_documents(root, initial_packet_refs(context, roles[selected['role']], inputs, baseline_refs))
     preview = {"schema": "activation-preview/v1", "run_id": req["run_id"],
                "context_pack_ref": req["context_pack_ref"],
                "context_pack_current": True, "database_change_signalled": db_required,
@@ -14243,7 +14531,7 @@ import json
 from pathlib import Path
 import sys
 
-from agent_collaboration import Engine, Fault, file_hash, require
+from agent_collaboration import Engine, Fault, execution_cost_coverage, file_hash, require
 
 
 def drift(root, expected: dict):
@@ -14331,27 +14619,7 @@ def metrics(engine: Engine):
                                for e in real_starts)]
     native_count = (len(verified_native)
                     if state["sample_kind"] == "real" and native_attempts else None)
-    usage = [a.get("usage") for a in attempts]
-    known = [u for u in usage if isinstance(u, dict) and
-             type(u.get("input_tokens")) is int and u["input_tokens"] >= 0
-             and type(u.get("output_tokens")) is int and u["output_tokens"] >= 0]
-    # Reviews can consume extra tokens but the current adapter does not return
-    # review usage; claiming a complete end-to-end total would be misleading.
-    subtotal = sum(u["input_tokens"] + u["output_tokens"] for u in known)
     handoffs = list(state["handoffs"].values())
-    # A failed/interrupted review may not have a completed handoff record.
-    # Count requested reviews as the denominator to avoid falsely complete coverage.
-    review_requests = sum(e["event_type"] == "REVIEW_INVOCATION_REQUESTED" for e in events)
-    reviews = [h["review"] for h in handoffs if isinstance(h.get("review"), dict)]
-    review_usage = [r.get("usage") for r in reviews]
-    review_known = [u for u in review_usage if isinstance(u, dict)
-                    and set(u) == {"input_tokens", "output_tokens"}
-                    and all(type(v) is int and v >= 0 for v in u.values())]
-    review_subtotal = sum(u["input_tokens"] + u["output_tokens"] for u in review_known)
-    review_missing = max(0, review_requests - len(review_known))
-    review_coverage = ("not_applicable" if not review_requests else
-                       "complete" if not review_missing else
-                       "partial" if review_known else "unknown")
     return {
         "schema": "collaboration-metrics/v1", "run_id": state["run_id"],
         "sample_kind": state["sample_kind"], "event_count": len(rows),
@@ -14373,17 +14641,7 @@ def metrics(engine: Engine):
         "reconciliation_records": sum(
             e["event_type"] == "SIDE_EFFECT_RECONCILIATION_RECORDED" for e in events),
         "reconciliation_identity_coverage": "recorded_not_authenticated",
-        "known_assignment_usage_count": len(known),
-        "unknown_assignment_usage_count": len(usage) - len(known),
-        "assignment_token_known_subtotal": subtotal if known else None,
-        "review_attempt_count": review_requests,
-        "review_usage_known_count": len(review_known),
-        "review_usage_unknown_count": review_missing,
-        "review_token_known_subtotal": review_subtotal if review_known else None,
-        "review_token_coverage": review_coverage,
-        "known_runtime_token_subtotal": (subtotal + review_subtotal) if known or review_known else None,
-        # No complete accounting for failures, coordinator, host overhead or native children.
-        "end_to_end_token_total": None,
+        **execution_cost_coverage(state, events),
         "independent_business_acceptance": "NOT_RUN" if not real_starts else "NOT_EVALUATED",
         "real_agent_acceptance": "NOT_RUN" if not real_starts else "NOT_EVALUATED",
         "native_spawn_agent_acceptance": (
@@ -14444,6 +14702,7 @@ never turns fixture runs into live child-agent evidence.
 from __future__ import annotations
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -14463,9 +14722,29 @@ def capabilities():
         "native_spawn_agent_supported": False,
         "native_spawn_agent_claim": "not_observed",
         "native_spawn_agent_candidate": "opt_in_host_event_verified_no_implicit_fallback",
+        "codex_app_server_authentication": "not_checked_by_capabilities",
+        "native_tool_discovery": "NOT_RUN",
+        "sandbox_requirement": "read_only_restricted_roots_no_fallback",
+        "host_protocol_compatibility": "UNVERIFIED",
         "authorization_granted": False,
         "business_accepted": False,
     }
+
+
+_SAFE_RUNTIME_DIAGNOSTIC = re.compile(
+    r"RUNTIME_(?:REJECTED_(?:INITIALIZE|THREAD_START|TURN_START)_(?:"
+    r"INVALID_REQUEST|METHOD_NOT_FOUND|INVALID_PARAMS|INTERNAL_ERROR|OTHER)"
+    r"|(?:DISCONNECTED|TIMEOUT)_(?:INITIALIZE|THREAD_START|TURN_START|TURN_STREAM)"
+    r"|UNMATCHED_RPC_ERROR)"
+)
+
+
+def diagnostic_message(error):
+    """Expose only adapter-owned reason codes, never server response text."""
+    reason = str(error)
+    if _SAFE_RUNTIME_DIAGNOSTIC.fullmatch(reason):
+        return "V15_CONTROLLER_ERROR: " + reason
+    return "V15_CONTROLLER_ERROR: authorization, context, runtime or execution boundary"
 
 
 def release_assessment(engine: Engine):
@@ -14517,13 +14796,15 @@ def validate_replan(root: Path, context: dict, previous_run_id: str):
             "REPLAN_NEW_CONFIRMATION_REQUIRED")
     return previous_run_id
 
-def start_plan(root, request_ref, context_out, previous_run_id=None):
-    context, proposed = activation(root, request_ref)
+def start_plan(root, request_ref, context_out, previous_run_id=None,
+               registry_ref="schema/collaboration/registry.json",
+               policy_ref="schema/collaboration/policy.json"):
+    context, proposed = activation(root, request_ref, registry_ref, policy_ref)
     if previous_run_id is not None:
         validate_replan(root, context, previous_run_id)
     write_once(root, context_out, context)
     engine = Engine(root, context["run_id"])
-    result = engine.create(context_out)
+    result = engine.create(context_out, registry_ref, policy_ref)
     if previous_run_id is not None:
         with engine.lock():
             state = engine.load()
@@ -14545,6 +14826,10 @@ def main(argv=None):
     start = cmds.add_parser("plan")
     start.add_argument("--request", required=True)
     start.add_argument("--context-out", required=True)
+    start.add_argument("--registry", default="schema/collaboration/registry.json",
+                       help="Explicit reviewed project registry; default unchanged")
+    start.add_argument("--policy", default="schema/collaboration/policy.json",
+                       help="Explicit reviewed project task policy; default unchanged")
     start.add_argument("--supersedes-run",
                        help="Explicitly link a new run to a drift-blocked prior run")
     cmds.add_parser("capabilities")
@@ -14572,7 +14857,8 @@ def main(argv=None):
             result = capabilities()
         elif args.command == "plan":
             result = start_plan(root, args.request, args.context_out,
-                                previous_run_id=args.supersedes_run)
+                                previous_run_id=args.supersedes_run,
+                                registry_ref=args.registry, policy_ref=args.policy)
         else:
             require(bool(args.run_id), "RUN_ID_REQUIRED")
             engine = Engine(root, args.run_id)
@@ -14607,8 +14893,8 @@ def main(argv=None):
         if args.command == "drive":
             return 0 if result["checks_passed"] else 1
         return 0
-    except (OSError, ValueError, Fault):
-        print("V15_CONTROLLER_ERROR: authorization, context, runtime or execution boundary", file=sys.stderr)
+    except (OSError, ValueError, Fault) as exc:
+        print(diagnostic_message(exc), file=sys.stderr)
         return 2
 
 
@@ -14617,9 +14903,169 @@ if __name__ == "__main__":
 COLLABORATION_ASSET_20
 fi
 
+create_file_if_missing ".ai/tools/host_contract.py"
+if [ ! -s ".ai/tools/host_contract.py" ]; then
+cat > ".ai/tools/host_contract.py" <<'COLLABORATION_ASSET_21'
+"""Offline declared-schema check, not login, enforcement or native-agent proof."""
+from __future__ import annotations
+import argparse
+import json
+import hashlib
+import re
+import shutil
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+import subprocess
+import tempfile
+
+
+def variants(value, document):
+    """Resolve bounded local references and union branches; never fetch a URL."""
+    pending = [(value, 0)]
+    seen = set()
+    while pending:
+        node, depth = pending.pop()
+        if not isinstance(node, dict) or depth > 20 or id(node) in seen:
+            continue
+        seen.add(id(node))
+        ref = node.get('$ref')
+        if ref is not None:
+            if not isinstance(ref, str) or not ref.startswith('#/'):
+                continue
+            target = document
+            try:
+                for part in ref[2:].split('/'):
+                    target = target[part.replace('~1', '/').replace('~0', '~')]
+            except (KeyError, TypeError):
+                continue
+            pending.append((target, depth + 1))
+        elif any(key in node for key in ('oneOf', 'anyOf', 'allOf')):
+            for key in ('oneOf', 'anyOf', 'allOf'):
+                for branch in node.get(key, []):
+                    pending.append((branch, depth + 1))
+        else:
+            yield node
+
+
+def declares(value, expected):
+    return isinstance(value, dict) and (value.get('const') == expected or expected in value.get('enum', []))
+
+
+def assess(document):
+    if not isinstance(document, dict):
+        raise ValueError('SCHEMA_INVALID')
+    supported = False
+    policy = document.get('properties', {}).get('sandboxPolicy', {})
+    for branch in variants(policy, document):
+        props = branch.get('properties', {})
+        if not declares(props.get('type'), 'readOnly'):
+            continue
+        for access in variants(props.get('access', {}), document):
+            fields = access.get('properties', {})
+            roots = fields.get('readableRoots', {})
+            if (declares(fields.get('type'), 'restricted')
+                    and roots.get('type') == 'array'
+                    and fields.get('includePlatformDefaults', {}).get('type') == 'boolean'):
+                supported = True
+    return {'schema_version': 'host-contract-check/v1',
+            'evidence_kind': 'declared_schema_only',
+            'restricted_read_declared': supported,
+            'status': 'DECLARED_REQUIRES_LIVE_VERIFICATION' if supported else 'BLOCKED_RESTRICTED_READ_NOT_DECLARED',
+            'authentication': 'NOT_CHECKED', 'sandbox_enforcement': 'NOT_VERIFIED',
+            'native_spawn': 'NOT_VERIFIED', 'business_acceptance': 'NOT_RUN'}
+
+
+def snapshot_digest(report):
+    payload = {key: value for key, value in report.items() if key != 'snapshot_sha256'}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def capture(raw_schema, source, host_version='UNKNOWN'):
+    """Bind one observation, not a trusted host identity or signed attestation."""
+    if source not in ('installed_codex', 'supplied_schema'):
+        raise ValueError('SOURCE_INVALID')
+    if host_version != 'UNKNOWN' and not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?', host_version):
+        raise ValueError('VERSION_INVALID')
+    if source == 'supplied_schema' and host_version != 'UNKNOWN':
+        raise ValueError('IMPORTED_VERSION_UNVERIFIED')
+    report = assess(json.loads(raw_schema))
+    report.update({'provenance_version': 'host-capability-snapshot/v1',
+                   'source': source, 'host_version': host_version,
+                   'schema_sha256': hashlib.sha256(raw_schema).hexdigest(),
+                   'capture_id': str(uuid.uuid4()),
+                   'captured_at': datetime.now(timezone.utc).isoformat(),
+                   'binding_assurance': 'capture_integrity_not_host_identity'})
+    report['snapshot_sha256'] = snapshot_digest(report)
+    return report
+
+
+def verify_snapshot(report, expected_digest):
+    """Require a separately retained digest. A hash is not a signature or proof."""
+    if (not isinstance(report, dict) or not isinstance(expected_digest, str)
+            or not re.fullmatch(r'[a-f0-9]{64}', expected_digest)
+            or report.get('provenance_version') != 'host-capability-snapshot/v1'):
+        return False
+    try:
+        return report.get('snapshot_sha256') == expected_digest == snapshot_digest(report)
+    except (TypeError, ValueError, RecursionError):
+        return False
+
+
+def inspect_installed():
+    # Resolve once so both probes address the same selected executable. This is
+    # not a claim that the binary or machine has been cryptographically attested.
+    binary = shutil.which('codex')
+    if not binary:
+        raise ValueError('BINARY_UNAVAILABLE')
+    host_version = 'UNKNOWN'
+    try:
+        version = subprocess.run([binary, '--version'], capture_output=True, timeout=10, check=False)
+        match = re.fullmatch(rb'codex-cli ([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?)\s*', version.stdout)
+        if version.returncode == 0 and match:
+            host_version = match.group(1).decode('ascii')
+    except (OSError, subprocess.SubprocessError):
+        pass
+    with tempfile.TemporaryDirectory(prefix='ans-host-schema-') as directory:
+        result = subprocess.run([binary, 'app-server', 'generate-json-schema', '--out', directory],
+                                capture_output=True, timeout=30, check=False)
+        if result.returncode:
+            raise ValueError('SCHEMA_GENERATION_FAILED')
+        return capture((Path(directory)/'v2/TurnStartParams.json').read_bytes(),
+                       'installed_codex', host_version)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument('--schema', type=Path, help='Imported schema; host version remains UNKNOWN')
+    inputs.add_argument('--verify-snapshot', type=Path, help='Verify a saved capture, without probing any host')
+    parser.add_argument('--expected-snapshot-sha256', help='Separately retained capture digest; not a host signature')
+    args = parser.parse_args(argv)
+    if bool(args.verify_snapshot) != bool(args.expected_snapshot_sha256):
+        parser.error('--verify-snapshot requires --expected-snapshot-sha256, and vice versa')
+    try:
+        if args.verify_snapshot:
+            valid = verify_snapshot(json.loads(args.verify_snapshot.read_bytes()), args.expected_snapshot_sha256)
+            print(json.dumps({'status': 'CAPTURE_INTEGRITY_MATCH' if valid else 'BLOCKED_SNAPSHOT_MISMATCH',
+                              'native_spawn': 'NOT_VERIFIED', 'host_identity': 'NOT_VERIFIED'}))
+            return 0 if valid else 2
+        report = capture(args.schema.read_bytes(), 'supplied_schema') if args.schema else inspect_installed()
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError):
+        report = {'schema_version': 'host-contract-check/v1', 'status': 'BLOCKED_SCHEMA_UNAVAILABLE',
+                  'evidence_kind': 'declared_schema_only', 'native_spawn': 'NOT_VERIFIED'}
+    print(json.dumps(report, sort_keys=True))
+    return 0 if report.get('restricted_read_declared') else 2
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+COLLABORATION_ASSET_21
+fi
+
 create_file_if_missing ".ai/tools/openspec_binding.py"
 if [ ! -s ".ai/tools/openspec_binding.py" ]; then
-cat > ".ai/tools/openspec_binding.py" <<'COLLABORATION_ASSET_21'
+cat > ".ai/tools/openspec_binding.py" <<'COLLABORATION_ASSET_22'
 #!/usr/bin/env python3
 """Resolve opt-in OpenSpec references without copying specifications or owning state.
 
@@ -14906,12 +15352,12 @@ def evidence_inputs(root: Path, task: str, covers: list[str]) -> list[str]:
             refs.add(story_ref)
             refs.update(resolved["source_refs"])
     return sorted(refs)
-COLLABORATION_ASSET_21
+COLLABORATION_ASSET_22
 fi
 
 create_file_if_missing ".ai/tools/openspec_bridge.py"
 if [ ! -s ".ai/tools/openspec_bridge.py" ]; then
-cat > ".ai/tools/openspec_bridge.py" <<'COLLABORATION_ASSET_22'
+cat > ".ai/tools/openspec_bridge.py" <<'COLLABORATION_ASSET_23'
 #!/usr/bin/env python3
 """Inspect a pinned OpenSpec CLI or extend an existing ANS Context Pack request.
 
@@ -15126,12 +15572,12 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-COLLABORATION_ASSET_22
+COLLABORATION_ASSET_23
 fi
 
 create_file_if_missing "docs/v1.5-collaboration.md"
 if [ ! -s "docs/v1.5-collaboration.md" ]; then
-cat > "docs/v1.5-collaboration.md" <<'COLLABORATION_ASSET_23'
+cat > "docs/v1.5-collaboration.md" <<'COLLABORATION_ASSET_24'
 # AI-Native-Scrum V1.5 协作编排｜开发集成与验证指南
 
 **状态：V1.5 研发候选，不代表已发布。** 源码中已经有 collaboration-candidate/1 的能力注册、授权边界、Codex app-server 会话调度、交接审查、TDD、追加式执行日志。V1.5 在这些功能上新增证据约束的激活入口、状态派生视图、漂移阻断与可信统计，不创建新的执行状态正本。
@@ -15270,12 +15716,957 @@ python3 .ai/tools/v15_controller.py --root . --run-id RUN-001 drive --execute --
 - Bootstrap、安全升级、回滚、可用操作系统、工作流和有效批准的实际项目验证。
 
 **未达到真实验收门槛前，框架版本保持 1.3，V1.5 不标记已发布。**
-COLLABORATION_ASSET_23
+COLLABORATION_ASSET_24
+fi
+
+create_file_if_missing ".ai/skills/professional-baseline/SKILL.md"
+if [ ! -s ".ai/skills/professional-baseline/SKILL.md" ]; then
+cat > ".ai/skills/professional-baseline/SKILL.md" <<'COLLABORATION_ASSET_25'
+---
+name: professional-baseline
+description: Bind a professional Agent assignment to current project standards, relevant specialist methods and verifiable handoffs. Use before and when returning any ANS specialist task; this baseline does not activate additional roles or grant runtime permissions.
+---
+# Professional assignment baseline
+
+## Bind the assignment
+
+Read the actual assignment, role contract/profile, selected role's Skill references, current Goal/Story/Task and accepted dependency artifacts. Preserve the existing Lead, task graph, receiving review and Journal. A specialist returns to Lead; do not start a second coordinator, create a competing ledger or delegate more roles from this Skill.
+
+Identify the project root, goal/task, capability, current input revision, allowed reads/writes, authorized checks and receiving role. Copy runtime/run/attempt identities only from actual host or packet fields. Missing identity or authorization is a gap, not an invitation to manufacture it. A role name, installed Skill or independent app-server runtime_session does not prove a native spawn_agent child.
+
+Separate three layers:
+
+1. This common baseline: evidence, scope, version binding and handoff discipline.
+2. The selected specialist method: its domain reasoning and concrete outputs. Frontend and DBA methods remain task-specific; do not invoke every specialist for every goal.
+3. The current project's approved requirements: API conventions, frontend/framework/design system, SDD/ADRs, data model, tests and runtime/operations standards as applicable.
+
+Inspect source paths and actual content before treating a convention as fact. Cite the source revision/hash supplied by the context or computed from the actual file. Describe proposed decisions separately. Existing authorization remains valid within its scope; do not restart approvals at every handoff. Missing or conflicting standards block the affected decision, while independently authorized work can continue.
+
+If a required project standard is absent from the bounded task context, tell Lead which source must be included through the existing context/replan path before relying on it for execution. A prose claim that a standard was read does not bind it to Engine anchors. Do not edit the task authorization, registry, policy, role profile or Skill from an implementation assignment.
+
+## Apply the method visibly
+
+Use the smallest specialist workflow that addresses the evidenced impact. Record which actual artifacts informed the result and how the method affected a decision, design, code change or test. Do not substitute a senior-role persona or a checklist marked PASS for performed work.
+
+Reuse existing project tools and approved dependencies. Inspect external Skill content and provenance before adopting it; a source link is not an installed tool or permission to run an installer. Resolve conflicts using current user/project instructions and report material tradeoffs to Lead. Preserve approved business semantics, tests and data.
+
+Before dispatch, handoff or reuse, check the current source versions through the existing Engine/context checks. On drift, preserve the old evidence and use the established drift/replan/review mechanism. Do not silently refresh hashes or mix results from different project versions. Shared-context invalidation can conservatively block the whole run; do not claim precise partial recovery without its evidence.
+
+## Return an auditable handoff
+
+Use the existing assignment's artifact schema and receiving-review contract. Include the following facts in its supported summary/artifact fields, without inventing new required wire fields or changing task states by hand:
+
+- Assignment and project references; actual role/capability, input revision and runtime provenance when available.
+- Baseline and specialist Skill references plus current project standards used; distinguish missing, proposed and approved sources.
+- Domain result, decisions and assumptions, with the specialist's concrete output and upstream/downstream dependencies.
+- Changed/produced paths and evidence: exact command, environment, source/test revision, exit status and observed outcome for each performed check.
+- Unresolved findings, affected acceptance criteria, responsible work package and next verification/recovery step.
+
+Report PASS only for performed checks supported by current evidence. Use FAIL for an observed failure, NOT_RUN for unavailable/unexecuted checks, and NOT_APPLICABLE only with a task-specific reason. These are check verdicts, not replacements for the project's lifecycle enums. A started or completed Agent is not automatically a passing result.
+
+Keep declared binding, packet inclusion, actual method use, independent verification and human acceptance separate. The first two can be checked without running a model; they do not demonstrate a quality improvement. Tests/fixtures on this repository do not establish a user's logged-in host, native delegation or real project acceptance.
+
+Return failures to the responsible task through Lead, retaining failed evidence and current versions for recheck. Follow existing Review/Retro and learning records; propose a reusable improvement after evidence, without rewriting global methods from one project's preferences. Production database operations, deployment, main merge, permission expansion and release require their own matching authorization.
+COLLABORATION_ASSET_25
+fi
+
+create_file_if_missing ".ai/skills/scenario-directing/SKILL.md"
+if [ ! -s ".ai/skills/scenario-directing/SKILL.md" ]; then
+cat > ".ai/skills/scenario-directing/SKILL.md" <<'COLLABORATION_ASSET_26'
+---
+name: scenario-directing
+description: Design observable user scenarios before implementation and verify their realized behavior after independent technical checks. Use for the ANS director_agent on evidenced user-flow or business-rule changes, including failure recovery and rework.
+---
+# Scenario directing baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md`, the current Goal, product rules and accepted upstream artifacts. Reuse `.ai/skills/product-director/SKILL.md` for scenario reasoning and `.ai/skills/review-director/SKILL.md` for the final purpose review. Follow the assigned Sprint scenario schema when present; do not invent another acceptance registry.
+
+## Before development
+
+Identify the actor, their situation, trigger, useful outcome and what they must decide. Walk the actual user task from entry to completion, identifying what the person sees, does, receives and can recover. Tie each required scenario to existing Story/AC references.
+
+Cover the main path and relevant alternatives: absent data, invalid input, denied permission, delayed/failed service, duplicate action, interrupted work and recovery. Select cases from the real change; do not require unrelated branches. Separate product decisions from implementation guesses. Unknown business behavior goes to Product/Lead; do not select a framework, schema or policy on their behalf.
+
+For each scenario, give preconditions, inputs/actions, expected visible result, important state changes and observable evidence needed. Identify which checks need the actual product, account, data or device. Pass the same versioned scenario contract to Product, Architecture, UI/UX and Test as applicable.
+
+## After implementation
+
+Read the accepted design and current independent technical evidence. Exercise the actual authorized product path using available tools and permitted data. Record environment/revision, inputs/actions, expected versus observed outcome and evidence references. Green unit tests, source inspection, mockups and screenshots of another version do not prove a user journey works.
+
+Keep every required scenario in the returned inventory, including FAIL and NOT_RUN. If access, login, product or tool is missing, specify what could not be exercised. Do not label fixture observations or a different host as this project's acceptance.
+
+For a failure, identify the affected scenario/AC, reproducible steps, observed behavior, responsible design or implementation task and the required recheck. Hand it to Lead; do not fix code, weaken the scenario or bypass independent Test. Reverify the affected current version after correction and retain the previous failed evidence.
+
+## Return
+
+Return a versioned scenario contract during design or a per-scenario PASS/FAIL/NOT_RUN report during verification, plus decisions/gaps and receiving-role references. Use actual packet identities and dependency hashes when the existing schema requires them. Report completion means the artifact was returned; it does not grant business acceptance or release.
+COLLABORATION_ASSET_26
+fi
+
+create_file_if_missing ".ai/skills/product-engineering/SKILL.md"
+if [ ! -s ".ai/skills/product-engineering/SKILL.md" ]; then
+cat > ".ai/skills/product-engineering/SKILL.md" <<'COLLABORATION_ASSET_27'
+---
+name: product-engineering
+description: Define bounded product scope, business rules and observable acceptance from current user scenarios; use for product_agent product-contract assignments and changes to approved product behavior.
+---
+# Product engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md` first. Work inside the current
+product assignment; return findings to Lead without restarting its orchestration.
+Use the assigned Goal, Story, director scenarios and accepted handoffs at the
+same revision. Read actual product rules, API/SDD constraints, terminology and
+prior decisions; identify missing or conflicting sources before relying on them.
+
+## Reuse the existing product flow
+
+Use `.ai/skills/solution-pack/SKILL.md` for Brief, Research, Decision and Solution
+in the existing solution pack. Reuse `product-director` for unresolved product
+choices and `experience-director` for relevant interaction decisions. Preserve
+existing Goal/Story/AC identifiers and approved decisions; do not create another
+PRD, task ledger or approval workflow merely to satisfy this baseline.
+
+Keep facts, user decisions, proposals and assumptions separate. Existing approval
+continues within its scope. Escalate only a material unresolved decision or a
+change outside that scope, with concrete alternatives and consequences for Lead.
+
+## Turn scenarios into a deliverable increment
+
+1. State the actor, problem, desired outcome and observable success. Relate each
+   proposed behavior to the current goal; remove work without that connection.
+2. Select the smallest coherent user outcome for this iteration. Record included
+   behavior, explicit exclusions, dependencies and what can be deferred safely.
+3. Define applicable business rules: actor permissions, state transitions,
+   validation, ownership, duplicate actions, failure recovery and cancellation.
+   Use actual domain terms; leave unknown values undecided rather than inventing
+   defaults, service levels, legal obligations or required infrastructure.
+4. Cover the main path and material alternative paths. For each acceptance
+   criterion state preconditions, action and observable result, including the
+   relevant data or state change. Avoid criteria such as "works correctly".
+5. Identify the incorrect behavior each criterion must reject. Give Test an
+   observable oracle and required environment, not a suggested implementation
+   disguised as a test. Distinguish desired future evidence from evidence held.
+6. Check compatibility with existing users, data and integrations. Refer API,
+   storage and runtime feasibility to Architecture/DBA; keep unresolved product
+   choices visible instead of allowing a technical default to decide them.
+
+## Return a usable handoff
+
+Return the current source references/versions, scoped outcome, business rules,
+Story/AC mapping, dependent decisions, open questions and receiving roles. Link
+each retained director scenario to an AC or explain its deliberate exclusion.
+Record proposed priorities as proposals unless the user already decided them.
+Use existing schemas/templates and validation commands when present; preserve
+their status enums instead of inventing a new readiness state.
+
+Treat the handoff as ready only when downstream roles can identify the expected
+behavior and important unresolved decisions. A known gap may block only its
+affected slice; report that boundary and continue authorized independent work.
+Run existing requirement checks when applicable and record their actual result.
+Structural validation does not prove demand, usability or human approval.
+
+## Review changes and rework
+
+When requirements change, identify affected scenarios, rules, AC and dependent
+handoffs; return their references to Lead for the existing change/replan process.
+At review, compare delivered behavior with current scope and independently
+collected evidence. Preserve failures and missing evidence for rework. Do not
+change AC to make a failing implementation pass, implement outside the assignment,
+grant business acceptance, authorize release or claim unmeasured product value.
+COLLABORATION_ASSET_27
+fi
+
+create_file_if_missing ".ai/skills/architecture-engineering/SKILL.md"
+if [ ! -s ".ai/skills/architecture-engineering/SKILL.md" ]; then
+cat > ".ai/skills/architecture-engineering/SKILL.md" <<'COLLABORATION_ASSET_28'
+---
+name: architecture-engineering
+description: Inspect actual architecture and design compatible technical changes with traceable decisions and verification; use for architect_agent architecture review, reconciliation and assigned data-design work.
+---
+# Architecture engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md` first. Bind the current Goal,
+Story/AC, accepted product/director handoffs, architecture rules, API/SDD sources
+and relevant ADRs to their actual versions. Work only on the assigned change.
+Use `.ai/skills/story-to-tasks/SKILL.md` for existing task decomposition and
+dependency checks; keep the current Goal/Task/Journal as the source of status.
+
+## Reconstruct the affected system
+
+Inspect the real entry points, callers, implementation, data ownership, tests,
+build/runtime configuration and integration boundaries before proposing changes.
+Describe relevant request/data flow with source references. Separate implemented
+behavior, documented intent and inferred behavior; report inaccessible systems
+as uninspected. Do not present a proposed endpoint or dependency as an existing one.
+
+Trace the change across modules and contracts. Identify actual reuse candidates,
+local extension points and project conventions. Include authorization boundaries,
+transaction/concurrency behavior and observability where the change affects them;
+do not require every task to undergo a complete enterprise architecture exercise.
+
+## Design the smallest adequate change
+
+1. Relate each design choice to an AC, constraint or evidenced failure. Prefer
+   existing modules and interfaces before introducing another abstraction,
+   service, framework, database or queue.
+2. Compare realistic alternatives when a material decision exists. Explain
+   compatibility, implementation/maintenance cost, operational consequences and
+   a condition that would make the recommendation unsuitable. Mark estimates
+   and assumptions; do not manufacture measurements or approval.
+3. Specify applicable API semantics: inputs/outputs, validation, error mapping,
+   authentication/authorization, pagination, retry/idempotency and versioning.
+   Extend the project's actual contract format rather than creating a rival SDD.
+4. Identify data and concurrency consequences: ownership, invariants, ordering,
+   transaction boundaries, contention and partial failure. Hand schema/migration
+   details to the assigned DBA when activated; retain interface responsibilities.
+5. Define compatibility and recovery for affected callers/data/configuration.
+   Provide a bounded migration path only where needed, with failure detection and
+   rollback or forward recovery constraints. Preserve existing protected rules.
+6. Map design claims to verification: contract tests, behavior tests, integration
+   tests, targeted performance/concurrency checks or runtime observations as
+   applicable. Specify the real environment required and unknown prerequisites.
+
+## Hand off executable design
+
+Return source references/versions, the affected module/interface map, proposed
+contract changes, reused assets, decisions, dependencies and verification needs.
+Attach the smallest useful diagram or table when it clarifies a boundary.
+Use existing ADRs/solution decisions for durable choices. Follow their actual
+approval rules; routine implementation within approved design needs no new gate.
+
+Give Development and Test concrete inputs, intended outputs and acceptance
+conditions. Split tasks at testable boundaries; ensure dependencies are acyclic
+and shared write surfaces are explicit. Refer missing product decisions to Lead
+with conditional options instead of silently resolving them through architecture.
+
+## Reconcile the implemented system
+
+For `architecture_reconcile`, inspect current code/configuration and accepted
+test evidence against the design revision. Record intentional deviations,
+remaining mismatches, compatibility findings and current architecture facts.
+Route a defect to its responsible task with reproduction evidence and a recheck
+condition. Update only authorized records; preserve superseded decisions.
+
+Do not accept your own design as independent implementation verification. Missing
+runtime access remains NOT_RUN for runtime claims; a diagram or green unit suite
+does not prove production behavior. Do not change production, expand permissions,
+merge, deploy or authorize business acceptance through an architecture opinion.
+COLLABORATION_ASSET_28
+fi
+
+create_file_if_missing ".ai/skills/ux-engineering/SKILL.md"
+if [ ! -s ".ai/skills/ux-engineering/SKILL.md" ]; then
+cat > ".ai/skills/ux-engineering/SKILL.md" <<'COLLABORATION_ASSET_29'
+---
+name: ux-engineering
+description: Turn accepted user scenarios and product rules into a project-specific interaction and accessibility contract. Use for uiux_agent on evidenced UI changes, including component reuse, state feedback, handoff and targeted inspection of the realized product.
+---
+# UI/UX engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md` and `.ai/skills/experience-director/SKILL.md`. Bind the current Director scenarios, Product decisions, architecture/API constraints, frontend framework, design tokens, components and applicable accessibility requirements. Missing standards remain explicit gaps; another project's design system is not a default.
+
+## Design the user's task
+
+Identify the user's goal, decision at each step, relevant information and available actions. Model information hierarchy, navigation, page/region/component responsibilities and action-to-API/state transitions. Reuse existing patterns and components before proposing new ones. Describe alternatives only where a real decision is needed; do not restart resolved product choices.
+
+For each affected interaction, specify initial/loading/empty/success/error/disabled/read-only states as applicable, validation timing, progress feedback, duplicate-action handling and recovery. Make permissions and destructive consequences understandable without treating visual restrictions as backend authorization. Preserve useful user input across recoverable failures.
+
+Define responsive behavior, keyboard order, focus movement/return, accessible names/labels, error association and status announcements as relevant. Use the project's established accessibility target and test tools; do not claim compliance from a visual mockup. Include language/content and long/empty data cases that affect the actual task.
+
+Reuse the existing frontend list contract when designing an applicable list. Pass actual field/API mappings and absent data questions to Product/Architecture/DBA; do not invent audit values or substitute display text for business rules. Proposed new components need a concrete gap and reuse rationale.
+
+## Handoff and inspection
+
+Return the versioned interaction contract: scenario/AC mapping, screen/state/action relationships, reusable components/tokens, API dependencies, responsive/accessibility behavior and observable acceptance checks. Keep sketches or generated images labeled as design artifacts. Development implements; independent Test verifies; Director checks the realized user path.
+
+When asked to inspect the result, use the current authorized product and real interaction evidence. Record route/environment/revision, actions, observed mismatch and receiving task. If the browser, account or environment is unavailable, report NOT_RUN for those checks. Do not infer a passing interaction from source, screenshots alone or another project's session.
+
+Return conflicts and failures to Lead for the existing rework/recheck loop. Do not change governance, unresolved business rules, production code outside the assignment, permissions or acceptance state.
+COLLABORATION_ASSET_29
+fi
+
+create_file_if_missing ".ai/skills/software-engineering/SKILL.md"
+if [ ! -s ".ai/skills/software-engineering/SKILL.md" ]; then
+cat > ".ai/skills/software-engineering/SKILL.md" <<'COLLABORATION_ASSET_30'
+---
+name: software-engineering
+description: Implement or debug a bounded ANS development assignment against actual project APIs, SDD, tests and runtime constraints. Use as developer_agent's baseline for backend, frontend or integration work, adding frontend/DBA specialist methods only when their impact applies.
+---
+# Software engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md` and `.ai/skills/delivery-loop/SKILL.md`. Inspect the relevant implementation, callers, tests, approved design/API/SDD and received RED evidence. Reuse actual project conventions, libraries and error handling; do not impose a preferred language, framework or architecture.
+
+## Establish a verifiable slice
+
+Map each authorized behavior to its implementation boundary and existing acceptance/test reference. Identify compatibility requirements and affected callers. Prefer a small cohesive change using current assets. For frontend impact, also read `.ai/skills/frontend-engineering/SKILL.md` and the applicable list contract. For database impact, consume the independent DBA handoff; do not silently replace it with developer self-review.
+
+Respect the project's required test-first gate. A valid RED demonstrates the intended behavioral failure, not a missing dependency, syntax error or broken environment. Preserve the accepted tests and command through GREEN; return an invalid test prerequisite to Test/Lead rather than weakening it. Do not delete existing working implementation to manufacture a new RED cycle.
+
+## Implement the actual contract
+
+For API/backend work, inspect input validation, authentication and object/tenant authorization, business invariants, transaction boundaries, retries/idempotency, timeouts/cancellation and compatible error semantics as applicable. Reuse existing conventions for pagination, serialization, observability and dependency boundaries. UI hiding is not server-side authorization. Do not add distributed infrastructure or speculative abstraction without a demonstrated requirement.
+
+For a failure, reproduce it and read the actual trace before changing code. Trace inputs across the relevant boundary, compare a working path, state a focused hypothesis and make a discriminating check. Change one cause at a time; after repeated unsuccessful hypotheses, return the evidence and design question to Lead instead of accumulating patches. Do not invent a successful reproduction.
+
+Preserve data, external contracts and unrelated changes. Keep new dependencies and configuration changes explicit and within authorization. Avoid logging secrets or sensitive request bodies. A backend's correctness, migration safety or performance claim needs the corresponding environment and measurement, not a similar fixture.
+
+## Verify and hand back
+
+Run the agreed GREEN command, then the relevant contract/integration/regression checks required by the change or project gate. Inspect their full result; a successful process exit with no relevant cases is not coverage. Use the existing evidence recorder to bind code/tests/commands when required. Record unavailable checks as NOT_RUN with the environment/tool gap.
+
+Return changed paths, behavior-to-contract mapping, reused assets, actual commands/results, current source/test revisions, remaining risks and the independent receiving reviewer. Do not accept your own implementation, alter approved test expectations to pass, declare production deployment or close the user's goal. Rework uses the existing task/attempt history and independent recheck.
+COLLABORATION_ASSET_30
+fi
+
+create_file_if_missing ".ai/skills/frontend-engineering/SKILL.md"
+if [ ! -s ".ai/skills/frontend-engineering/SKILL.md" ]; then
+cat > ".ai/skills/frontend-engineering/SKILL.md" <<'COLLABORATION_ASSET_31'
+---
+name: frontend-engineering
+description: Apply reusable frontend engineering methods inside the Developer Agent for evidenced UI changes; preserve the project's approved stack, design system, interaction contract and quality evidence.
+---
+# Frontend engineering practice
+
+Read `.ai/skills/professional-baseline/SKILL.md` and the Developer's `software-engineering` baseline before applying this frontend specialty. Bind actual project sources and return through the existing assignment and independent review.
+
+Apply only for frontend or interaction work; for unrelated tasks report NOT_APPLICABLE. Read actual project frontend standards, UI/UX handoff, API/SDD, component inventory, tokens, routes and tests. Bind current source paths and versions. Unknown or conflicting standards are gaps for Lead, not permission to invent them.
+
+## Before changing an existing page
+
+On the frontend work order, mark the canonical Task frontmatter with `existing_page_id: <registered-id>` and identify a separately browser-tested reference on the same layout. Read their source revision, theme entry, reused components, form container, Portal mount, inherited theme, clipping ancestors and stacking contexts. Link each observation to its project source. Inspect the unchanged page and save the real runner's before-change report and snapshot.
+
+Run `.ai/tools/check_ui_contracts.py preflight` with the current task, Project Context Pack and page facts. Attach its JSON card to the work order as `existing_page`. Resolve each critical item listed under `missing` before implementation. Preserve the original card for comparison. At independent review, use pointer/keyboard interaction and the original layout on desktop and narrow viewports to verify the change. See the tool's `--help` and the project's `frontend-list-contract` for the entry points.
+
+## Model before implementation
+Translate the accepted user scenario into Page → Layout → Region → Component → Action → API → State/Feedback. Select the project-supported list, detail, form, workflow, dashboard, workspace or configuration pattern based on actor, goal, domain data and permissions. Separate action intent from triggers (button, shortcut, menu); map input, validation, permission, API, state change and feedback. Reuse the project's DSL when present; a lightweight mapping is sufficient otherwise. Do not create a competing DSL.
+
+## Reuse before creation
+Inspect feature code, shared components, patterns, icons and the approved resource registry first. Prefer reuse, composition, variants/slots/adapters before new primitives. For a compatible React/TypeScript/shadcn project, official shadcn/ui, approved free ReUI/Kibo UI and approved icon sets such as Lucide are possible candidates, not globally approved dependencies. Other stacks keep their own component ecosystem. Do not introduce or upgrade frameworks merely for a task.
+
+Verify original source, license, version, maintenance, stack fit, dependencies and accessibility for each external resource. No paid/preview-only or unclear-license copy. Record source URL, version, license, adaptation and dependency/lockfile diff. Before creating an unreusable component/icon record COMPONENT_GAP or ICON_GAP, what was searched, rejected alternatives and the reuse plan. Do not invent approvals or silently overwrite customized components.
+
+## Design and behavior
+Use project design tokens for semantic color, typography, spacing, radius, theme and responsiveness. No ad-hoc visual language, arbitrary hard-coded values or emoji as product icons. Use an approved semantic icon family, accessible names, keyboard/focus and responsive behavior. Implement relevant loading/empty/success/error/disabled/readonly states and recovery. Handle permission denial, validation, duplicate submission and API failure as applicable; never fabricate real data or authorization.
+
+For applicable lists, reuse .agents/skills/frontend-list-contract/SKILL.md and schema/ui/list-page.json: search above table, pagination below, final headers 创建人 / 最后更新时间 / 操作. Map to actual API semantics; missing audit data is a blocker/decision. Register routes and tests using the existing contract. Follow the existing browser evidence procedure; no new checker or relaxed rule. If local rules conflict, obtain a recorded Lead decision; do not silently override.
+
+## Deliver and verify
+Follow approved RED/GREEN and test handoff. Run authorized type check, lint, targeted component/interaction tests, browser flows and visual/keyboard checks as applicable. Record exact commands, exit codes, source/test revision, observations or NOT_RUN with reasons. For lists use existing UI contract snapshot/verify with actual browser reports. Screenshots/mockups and self-review are not independent acceptance.
+
+Return changed paths, pattern/action mapping, reused components, gap/provenance records, state/permission/API mapping, evidence and risks. Do not weaken tests, self-approve or modify other roles' records. Propose reusable lessons after verification through existing LRN/ADR; do not rewrite the global Skill from one project without review.
+COLLABORATION_ASSET_31
+fi
+
+create_file_if_missing ".ai/skills/dba-engineering/SKILL.md"
+if [ ! -s ".ai/skills/dba-engineering/SKILL.md" ]; then
+cat > ".ai/skills/dba-engineering/SKILL.md" <<'COLLABORATION_ASSET_32'
+---
+name: dba-engineering
+description: Apply DBA practices for evidenced schema and persistence work, including audit columns, transactional IDs, master-data ID issuance and seed/allocator integrity.
+---
+# DBA engineering practice
+
+Read `.ai/skills/professional-baseline/SKILL.md` before this specialty. Keep project decisions, source versions and verification gaps in the existing assignment and handoff; the method does not authorize a schema migration or production access.
+
+The existing database_agent is the independent DBA specialist. Apply only to evidenced data-model, persistence or migration impact. Read actual project DB dialect/version, schema/migrations, SDD/API conventions, data dictionary, access scope and business rules. Bind sources and versions; no live access means NOT_INSPECTED.
+
+## Table design baseline
+Classify each affected persisted table: master/reference, transactional/business flow, relation/detail, append-only history/audit or infrastructure/allocator. Document purpose, grain, PK, business key, uniqueness, FK/integrity constraints, null/default semantics, lifecycle and access pattern.
+
+The owner's baseline is four semantic audit fields on every persisted application table, including master, transactional, relation and seed tables: created_by, created_at, updated_by, updated_at (illustrative names; bind project names/types). Derive actors from trusted server/service identity, not spoofable client input; creation values remain immutable, update fields advance atomically on actual modification. Set initial update values consistently with creation. Append-only tables retain initial values and prohibit ordinary updates. Record timezone, precision, service actor and historical backfill semantics. Never fabricate missing historical actors/timestamps. Legacy/external/engine-managed exceptions require documented review; no silent omission or destructive blanket retrofit.
+
+## ID and seed strategies
+- Transactional/business-flow tables: prefer database identity/sequence/auto-increment or approved equivalent; enforce uniqueness at storage. Increasing allocation is not gapless IDs or commit-order chronology. Never use MAX(id)+1 or row count. Legally gapless business numbering is a separate requirement, not the technical PK.
+- Master data: reuse the approved central ID issuance service/allocator; keep technical PK distinct from mutable business code/display sequence. Namespace, identifier format, initial value, step, bounds and tenant boundaries are project decisions. Do not create a second issuer when one exists.
+- Seed/allocator table: when master-data issuance needs a DB-backed allocator, propose unique namespace (and tenant only if required), next_value or high-water mark (choose explicitly), step/segment size if applicable, bounds/version and the four audit fields. Initialize namespace records through controlled, repeatable migrations; reruns must not reset a counter to a lower value. Use dialect-appropriate atomic update/locking/sequence, uniqueness, overflow checks and documented transactional/retry/idempotency semantics. Never expose an uncommitted allocation as a permanent ID, reuse an externally issued ID, or issue via non-atomic read-then-write. Range allocation needs crash/retry policy. Business reference-data seeding is separate: deterministic business keys and idempotent inserts/upserts with ownership and upgrade semantics.
+
+## Migration and quality
+Coordinate design with architecture and developer; deliver versioned DDL/migration, compatibility, backfill, rollback or forward recovery, reconciliation, indexing and query assumptions. Preserve data and migration ordering; prefer expand/migrate/contract when needed. No undocumented destructive changes. Do not change production, credentials, business semantics or grant access. Propose a no-schema-change alternative where evidence supports it.
+
+Independent Test receives cases for four audit fields and actor/time behavior, stable master IDs, unique transaction IDs, concurrent allocation and namespace isolation where applicable, allocator initialization/rerun, failure/retry/rollback/overflow, migration compatibility and data preservation. Use actual dialect and authorized isolated environment; SQLite-only or fixture results cannot prove another DB's concurrency. Return commands/results, migration revision, affected tables, mapping, risks and NOT_RUN/NOT_INSPECTED; no self-acceptance.
+
+## Project initialization decisions
+Confirm column names/types/defaults, actor/timezone convention, table classification, ID strategy, master ID issuer ownership, seed table name/schema/namespace/initial value/step/format/ranges/tenant rules, reference-data seeding, dialect/migration tool, exception policy and tests. Four audit semantics, increasing flow IDs, master-data issuance and a seed table are user requirements. Exact generator/naming/allocation details remain proposed until confirmed. Apply to new designs; do not silently change legacy IDs or schemas.
+COLLABORATION_ASSET_32
+fi
+
+create_file_if_missing ".ai/skills/quality-engineering/SKILL.md"
+if [ ! -s ".ai/skills/quality-engineering/SKILL.md" ]; then
+cat > ".ai/skills/quality-engineering/SKILL.md" <<'COLLABORATION_ASSET_33'
+---
+name: quality-engineering
+description: Design discriminating behavior tests and independently verify the current ANS implementation, contracts and regressions. Use for test_agent's test_design and quality_verify work, including precise defect handoff and re-verification after changes.
+---
+# Quality engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md`, `.ai/skills/tdd-director/SKILL.md`, `.ai/skills/review-director/SKILL.md`, approved AC, current design and the project's test/evidence rules. Use existing AC/TC identifiers and evidence storage; do not create a parallel test truth or accept business scope on the user's behalf.
+
+## Design tests that reject wrong behavior
+
+Map the changed behavior and risks to concrete checks at the cheapest reliable boundary: unit, contract, integration, actual database or browser as appropriate. Name the wrong implementation each important test must reject. Include relevant boundaries, invalid input, authorization/tenant isolation, state transitions, retries, failure recovery and compatibility. Avoid tests that merely repeat implementation details or use mocks to assume the behavior under test.
+
+Specify setup/data/environment, command, assertions, expected failure and evidence location. Use actual project tools and commands. If the required environment is missing, separate a test design from a test execution. Do not install unrelated infrastructure or exercise production merely to make a check runnable.
+
+Observe a valid RED before passing the prerequisite to Development where the project requires it. Record the actual failure and confirm it concerns the intended behavior. Setup errors, zero collected cases or unrelated failures are not valid RED. Preserve original evidence and approved test expectations.
+
+## Independently verify the candidate
+
+Check the current code, test and dependency revisions and received artifacts. Re-run the agreed command and relevant regression scope; inspect failures, skips and coverage of changed behavior, not only the summary exit code. Reuse CI evidence only when its tested commit/tree and environment match the candidate. A prior head's green checks do not verify a new change.
+
+For UI behavior, use the project's actual browser and UI contracts. For database concurrency or migrations, use the required dialect and approved isolated environment. Mock/SQLite-only checks cannot establish another database's behavior. For host delegation, require that host's actual lifecycle evidence; runtime_session is not native spawn_agent. Leave unavailable checks NOT_RUN.
+
+During independent verification, do not patch production code or weaken assertions to obtain green. Return a reproducible defect to Lead with scenario/AC, environment/revision, command/steps, expected/actual result, evidence, impact and responsible task. If the test itself is wrong, identify the contradiction and seek the existing contract correction process; do not conceal it.
+
+## Return and recheck
+
+Return the AC-to-case/check mapping, actual results and evidence, unresolved failures/skips/NOT_RUN, affected source/test revisions and required rechecks. Distinguish technical verification from the Director's actual scenario verification and human acceptance. Reject a blanket PASS when a required check failed or did not run.
+
+On rework, read the new attempt and changed dependencies, then rerun the affected checks and mandated regression gate. Keep earlier failures and results versioned. Report only verified outcomes; no efficiency, reliability or production-quality claim without a measured comparison.
+COLLABORATION_ASSET_33
+fi
+
+create_file_if_missing ".ai/skills/operations-engineering/SKILL.md"
+if [ ! -s ".ai/skills/operations-engineering/SKILL.md" ]; then
+cat > ".ai/skills/operations-engineering/SKILL.md" <<'COLLABORATION_ASSET_34'
+---
+name: operations-engineering
+description: Evaluate operational readiness, observability and recovery using current environment and delivery evidence; use for ops_agent assignments with evidenced runtime, configuration or release impact.
+---
+# Operations engineering baseline
+
+Read `.ai/skills/professional-baseline/SKILL.md` first. Activate methods only for
+the assigned operational impact. Bind current task/authorization, architecture,
+runtime/environment conventions, deployment configuration and runbooks to actual
+sources and versions. Report inaccessible environments and absent evidence.
+Reuse `.ai/skills/delivery-loop/SKILL.md` and existing operations gates; do not
+introduce another release authority, scheduler or mandatory platform.
+
+## Establish current operational facts
+
+Identify the affected service/process, environment, artifact revision, dependency
+versions, configuration changes and ownership. Inspect the actual CI run and
+required jobs for that revision; pending, skipped or unavailable checks are not
+success. Bind any release artifact to its actual build/digest when available.
+Keep source verification, environment verification and deployment state separate.
+
+Inspect configuration references without exposing credentials or secret values.
+Use project standards for health checks, resource limits, startup/shutdown,
+timeouts, retries and compatibility. Flag relevant differences between the
+verified environment and the intended target; do not infer production parity.
+
+## Define readiness and recovery
+
+1. Describe the concrete change and its operational failure modes: startup
+   failure, incompatible configuration/data, dependency failure, unavailable
+   capacity or degraded behavior, as applicable to the inspected system.
+2. Define preconditions, ordered rollout steps, responsible owner and bounded
+   validation. Use existing delivery mechanisms. Keep the plan reviewable when
+   execution is outside current authorization.
+3. Specify observation and stop conditions with project-approved thresholds.
+   Distinguish an actual alert, a proposed alert and a missing measurement. Use
+   observable behavior; do not invent availability/performance commitments.
+4. Specify rollback or forward recovery, artifact/configuration compatibility,
+   and data reconciliation where relevant. Expose irreversible effects and
+   verify prerequisites in an authorized isolated environment when possible.
+5. Map failure to the responsible task and exact recovery/recheck condition.
+   Preserve failed attempts and evidence; do not erase an incident by replacing
+   its report with a later green run.
+
+## Reuse observability without overstating coverage
+
+Use the project's installed V1.3 observation tools and `docs/harness-observability.md`
+when present; inspect their actual version, configuration and available events.
+Do not enable collectors, change hooks or export data without matching scope.
+Reuse existing run/trace references instead of creating a second event ledger.
+Configured collection is not proof of observed activity. Keep missing usage,
+incomplete traces and unavailable model costs unknown rather than filling zero.
+
+Report app-server `runtime_session`, CLI role execution and native `spawn_agent`
+evidence according to their actual source. Hook/profile presence does not prove
+native delegation. Fixture records and another host's run never verify this host.
+Keep sensitive payloads out of shared reports and follow existing retention rules.
+
+## Verify and return the readiness review
+
+Run only authorized checks. Record command, environment, artifact/source version,
+exit status, observation and evidence reference. An unexecuted smoke/recovery
+procedure is a plan; mark its result NOT_RUN with the missing access or prerequisite.
+Recheck readiness after a relevant artifact, configuration or environment change.
+
+Return applicability, verified facts, CI/artifact references, rollout/recovery
+plan, monitoring/owner/stop conditions, executed checks and remaining blockers.
+Report readiness, deployment, operational verification and business acceptance
+separately. Existing authorization continues within scope; production database
+changes, deployment, rollback, permission expansion and main merge require their
+own matching authorization. A readiness opinion grants none of those permissions.
+COLLABORATION_ASSET_34
+fi
+
+create_file_if_missing "docs/professional-agent-baselines.md"
+if [ ! -s "docs/professional-agent-baselines.md" ]; then
+cat > "docs/professional-agent-baselines.md" <<'COLLABORATION_ASSET_35'
+# 专业 Agent 基线：方法复用与项目实例化
+
+状态：LEAD-004 候选，建立在前端/DBA 的 PR #27 之上。所有现有专业角色都绑定共同要求与对应专业方法；是否激活仍由当前任务影响、原 capability/policy 和授权决定。本页不代表用户宿主已经安装、专业能力已经提高或 V1.5 已可发布。
+
+## 1. 基线覆盖
+
+共同入口为 `.ai/skills/professional-baseline/SKILL.md`，统一项目绑定、来源版本、权限、证据、交接、失效和返工。下列方法部署在目标项目 `.ai/skills/<name>/SKILL.md`；仓库源文件位于 `collaboration/practices/<name>/SKILL.md`。
+
+| 专业角色 | 角色基线 | 复用的方法与最低专业产物 |
+|---|---|---|
+| 导演 `director_agent` | `scenario-directing` | 复用 product-director/review-director；同版场景的主路径、关键分支、恢复和真实回验；每项 PASS/FAIL/NOT_RUN |
+| 产品 `product_agent` | `product-engineering` | 复用 solution-pack；范围、规则、Story/AC、反例、未决事项，保留既有产品正本 |
+| 架构 `architect_agent` | `architecture-engineering` | 复用 story-to-tasks、SDD/ADR；代码与调用事实、模块/API/数据影响、取舍、兼容性、验证和实现后核对 |
+| UI/UX `uiux_agent` | `ux-engineering` | 复用 experience-director；信息层级、动作/状态/反馈、组件、响应式与可访问性合同 |
+| 研发 `developer_agent` | `software-engineering` | 复用 delivery-loop；有边界的实现、后端/API 契约、根因定位、当前测试证据和独立交接 |
+| DBA `database_agent` | 已有 `dba-engineering` | 实际方言/数据模型、审计与 ID 规则、种子/分配器、迁移与并发验证，沿用项目确认 |
+| 测试 `test_agent` | `quality-engineering` | 复用 tdd-director/review-director；风险到测试映射、有效 RED、当前独立验证、可复现缺陷与重验 |
+| 运维 `ops_agent` | `operations-engineering` | 复用 delivery-loop、已安装 V1.3 observability；环境/CI/制品事实、监测、恢复与待授权操作 |
+
+研发的前端任务继续使用已有 `frontend-engineering` 与 `frontend-list-contract`。后端由通用研发基线覆盖，按实际项目再增加框架专项。没有新增前后端角色或第二个 DBA；不能从 profile 存在推断同角色多实例并发已得到支持。Lead 继续使用 `ans-lead`。
+
+总计 10 份 practice Skill：1 份共同基线、8 个角色入口、1 份研发前端专项。本轮新增 8 份，复用并接入原前端/DBA 两份。
+
+## 2. 三层实例化
+
+| 层 | 内容 | 绑定位置 |
+|---|---|---|
+| 共同基线 | 真实状态、证据、授权、版本与交接要求 | 每个专业角色的 `skill_refs` |
+| 专业方法 | 该角色的推理步骤、产物、质量判据 | 对应角色 Skill；继续引用已有流程 Skill |
+| 项目规范 | 本项目 API、框架、SDD、数据、测试与运行要求 | 当前项目真实来源、Context Pack/任务输入和已复核 profile |
+
+部署时为每个适用角色核对以下信息，写入已有项目初始化/Context Pack/工作单，不另建权威状态表：
+
+- 实际项目根目录与 Goal/Story/Task；角色、能力、输入版本、允许读写范围和验证命令。
+- API 契约/错误码/权限/幂等、前端框架与设计系统、SDD/ADR、数据库方言与迁移、测试入口、运行与观测规范的实际路径和版本。
+- 适用 Skill 的真实路径与内容；规范中已确认、仍缺失或冲突的部分及受影响任务。
+- 当前前置产物、接收审查者、结果与证据位置、失败回流和恢复入口。
+
+通用方法不固定所有项目的框架、字段物理名称、数据库或目录。规范须通过现有上下文构建/replan 路径进入实际任务输入；聊天中的阅读声明不能替代哈希绑定。当前共享上下文漂移可能阻断整个 run；没有引入更精细的失效算法。2026-12-07 集成候选已包含 INIT-S2 准入源码，仍须显式使用其入口；普通 plan 和默认 Bootstrap 不自动代表项目初始化已完成。
+
+## 3. 实际接入方式
+
+默认 registry 保持六角色，Sprint registry 保持八角色。各角色的 `skill_refs` 包含共同基线、角色方法和原有流程引用，沿用 Engine 的存在/非空校验、SHA256 anchors、受保护写域、任务包和 freshness 检查。缺少 enabled 角色必需 Skill 会拒绝计划；计划后修改它会触发 `CONTEXT_DRIFT`。
+
+任务包带当前 assignment 的 Skill 内容。其他专业方法不会仅因已注册而进入该角色的 Skill 列表；公共 inputs 仍可能包含跨专业资料。前端专项随 Developer 包提供，但仅在前端影响时适用，不要求每个实现任务做 UI 工作。
+
+初始化器生成全部 10 份方法、本说明和默认六角色的路由。五个既有 Codex/Claude profile、DBA profile 以及 opt-in Sprint 导演/UIUX profile 都明确读取对应基线。**方法文件可用不等于 Sprint 角色/策略已安装**：Sprint 仍按原指南显式接入，未变成默认全员启动。
+
+Skill 是执行指引。Engine 校验文件和协议，不自动证明模型完整遵循了方法。默认 `.ai/skills` 方法通过角色任务包/明确 profile 引用使用；不宣称所有宿主会将它们自动显示为用户级菜单。
+
+## 4. 已核验的外部 Skill 候选
+
+2026-11-26 核对以下一手仓库、固定提交的正文和许可证。此处记录**方法参考与适配判断**；本候选未复制第三方 Skill/脚本或安装第三方工作流。若以后原样分发，须按对应许可证保留署名与许可，并重新审查版本和执行边界。
+
+| 用途 | 固定版本来源 | 采用的思路 | ANS 适配边界 |
+|---|---|---|---|
+| 产品 | [GitHub prd](https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/prd/SKILL.md) | 问题、范围、故事、验收、风险 | 保留 SOL/Story，不强制重问已确认信息或另建 PRD |
+| 架构 | [GitHub create-architectural-decision-record](https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/create-architectural-decision-record/SKILL.md) | 背景、备选、取舍、后果、验证 | 沿用项目 ADR/SDD 与批准状态；建议不自动变 Accepted |
+| 后端/API 专项 | [GitHub api-breaking-change-detector](https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/api-breaking-change-detector/SKILL.md) | 真实生产者与消费者、兼容性 | 原包针对 C# Web API 与 TS/JS 客户端，仅匹配项目时考虑；静态检查不代表运行验证 |
+| 调试 | [Superpowers systematic-debugging](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md) | 复现、边界定位、单一假设、小步验证 | 问题回原 Lead/架构任务，不引入整套调度或未经测量的概率/效率说法 |
+| 完成验证 | [Superpowers verification-before-completion](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md) | 声明对应可检查的真实结果 | 核对相同版本/环境的当前证据，因失效、缺口或必需 gate 重跑，不为每条消息重复全量测试 |
+| 浏览器验证 | [Anthropic webapp-testing](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/webapp-testing/SKILL.md) | 先观察渲染状态再操作、保留浏览器证据 | 优先已有测试资产，不强制 Python/Chromium/networkidle；登录宿主与目标项目仍须实测 |
+| 运维 | [GitHub devops-rollout-plan](https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/devops-rollout-plan/SKILL.md) | 变更前事实、验证信号、停止/恢复及再验证 | 未知阈值/时间/联系人不硬填；方案不授予部署、生产操作或消息发送权限 |
+| 主控对照 | [BytePioneer lead-delegation](https://github.com/BytePioneer-AI/agent-skills/blob/bf3e5622b7ad8a605598302a3cabf2924d9ee142/skills/lead-delegation/SKILL.md) | 保留目标、工作单、实际回收、原会话续接 | 继续 ans-lead/Journal，不引入个人模型分工、另一 ledger 或集成合并授权 |
+
+许可证来源：[GitHub awesome-copilot MIT](https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/LICENSE)、[Superpowers MIT](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE)、[webapp-testing 单包 Apache-2.0](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/webapp-testing/LICENSE.txt)、[BytePioneer MIT](https://github.com/BytePioneer-AI/agent-skills/blob/bf3e5622b7ad8a605598302a3cabf2924d9ee142/LICENSE)。某个单包的许可证不能概括为整个集合相同。
+
+导演/UIUX 优先复用项目已有 product-director、experience-director、review-director 和场景合同；这些方法已经贴合当前链路，不额外安装同类主控。
+
+## 5. 获取、升级与使用
+
+从候选 `integration/draft-ready-20261207` 获取源码，记录实际 SHA 并核对该提交的评审与 CI；main 合并状态单独核对。候选范围与测试见源码仓库 `docs/iterations/DRAFT-READINESS-20261207.md`，通用 Lead 安装见 `docs/lead-quickstart.md`。仅复制全局 ans-lead 不会给已有业务项目补齐专业方法。
+
+对于已获准接入的项目，复用初始化器现有生成/比较流程；先在隔离目录生成候选，比较 Skill、registry、profile、规则和文档。已有非空文件默认保留，重跑初始化不表示旧项目已升级。保留定制，按现有授权逐项合并必要差异，再核对引用、上下文和准入；不在任务运行时静默替换 Skill/规范。Sprint 额外配置仍按源码仓库 `docs/lead-development-loop.md` 接入。
+
+在已具备项目资产的主聊天可使用：
+
+```text
+$ans-lead
+围绕当前目标推进已授权迭代。先核对本项目的专业基线、API/前端/SDD/数据/测试/运行规范及版本。
+只按实际影响派发专业角色，把共同基线与对应专业方法纳入各自工作单和当前上下文。
+回收专业产物、实际证据、未决事项及下一接收者；失败回责任任务修复并独立重验。
+分别报告文件绑定、实际方法使用、技术验证、导演场景和用户接受；无法访问的真实宿主检查标 NOT_RUN。
+```
+
+提示不补造授权或兼容 adapter。当前 Codexhost → Engine 接缝仍未完成；app-server 独立 runtime_session 不是原生 spawn_agent。没有真实登录宿主时可完善资产与计划，不能由 fixture 宣称真实交付闭环已验收。
+
+## 6. 验收层次
+
+| 层次 | 可观察通过条件 | 证据边界 |
+|---|---|---|
+| 文件/生成 | 10 份 Skill 格式有效、生成文件与源一致、两套 registry/native profile 路由正确、升级保留定制 | 实际工程结果见 LEAD-004 记录 |
+| 协议 | 各专业包包含正确文本/哈希，缺 Skill 拒绝、变更阻断、按原影响规则选择角色 | 隔离测试，不是用户项目 Agent |
+| 方法使用 | 真实角色使用当前方法与项目规范，返回本专业实际产物 | 需要对应宿主/项目证据，仅 packet 存在不够 |
+| 独立验收 | 当前版本的技术/场景检查、缺陷回流重验；必验 NOT_RUN 不汇总为全通过 | 用户真实宿主/项目未执行，NOT_RUN |
+| 能力收益 | 在可比较任务上记录遗漏、返工、投入和维护成本，与原基线比较 | 未测量，不宣称提升幅度 |
+
+未获新授权前不合并 main、不做生产数据库/部署/扩大权限/发布。真实项目宿主验收完成后，再评估 V1.5 发布门槛。
+COLLABORATION_ASSET_35
+fi
+
+create_file_if_missing ".ai/tools/check_ui_contracts.py"
+if [ ! -s ".ai/tools/check_ui_contracts.py" ]; then
+cat > ".ai/tools/check_ui_contracts.py" <<'COLLABORATION_ASSET_36'
+#!/usr/bin/env python3
+"""Bind registered pages to test evidence; derive a read-only before-change card."""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+import project_context
+
+REGISTRY = "schema/ui/pages.json"
+LIST_POLICY = "schema/ui/list-page.json"
+LIST_SKILL = ".agents/skills/frontend-list-contract/SKILL.md"
+LIST_CHECKS = {"layout", "tail-columns", "search-behavior", "pagination-behavior"}
+MAX_CARD_BYTES = 32 * 1024
+FACTS = ("theme", "components", "formContainer", "portal", "themeInheritance",
+         "scrollClip", "stacking")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def text_list(value):
+    return isinstance(value, list) and bool(value) and all(text(item) for item in value)
+
+
+def checks_for(page):
+    if page.get("contract", "list") == "list":
+        extra = page.get("acceptanceChecks", [])
+        require(extra == [] or text_list(extra), "invalid additional list checks")
+        return LIST_CHECKS.union(extra)
+    require(page["contract"] == "page" and text_list(page.get("acceptanceChecks")),
+            "non-list page needs project acceptanceChecks")
+    return set(page["acceptanceChecks"])
+
+
+def inspect(root):
+    policy = load(root / LIST_POLICY)
+    require(policy["tailColumns"] == ["createdBy", "updatedAt", "actions"] and
+            policy["search"] == "above-table" and policy["pagination"] == "below-table",
+            "list contract changed; requires approval")
+    entries = load(root / REGISTRY)["pages"]
+    require(isinstance(entries, list) and entries, "No registered pages: acceptance is not established")
+    files = {REGISTRY, LIST_POLICY, LIST_SKILL}
+    pages = {}
+    for page in entries:
+        require(isinstance(page, dict) and text(page.get("id")) and page["id"] not in pages, "invalid/duplicate page")
+        require(text(page.get("route")) and text_list(page.get("sources")) and text_list(page.get("tests")),
+                "missing route/source/tests")
+        checks_for(page)
+        if page.get("contract", "list") == "list":
+            require(all(text(page.get("fieldMapping", {}).get(k)) for k in ("createdBy", "updatedAt")),
+                    "audit mapping missing")
+        pages[page["id"]] = page
+        files.update(page["sources"] + page["tests"])
+    hashes = {}
+    for name in sorted(files):
+        path = (root / name).resolve()
+        require(path.is_relative_to(root) and path.is_file(), "missing or escaping file: " + name)
+        hashes[name] = digest(path)
+    return hashes, pages
+
+
+def binding(root, report_path):
+    hashes, pages = inspect(root)
+    report = load(report_path)
+    require(type(report["exitCode"]) is int and report["exitCode"] == 0 and
+            type(report["testsPassed"]) is int and report["testsPassed"] > 0 and
+            type(report["testsSkipped"]) is int and report["testsSkipped"] == 0,
+            "expected passing browser run without skips")
+    require(report.get("status", "passed") == "passed" and report.get("testsFailed", 0) == 0
+            and report.get("testsTotal", report["testsPassed"]) == report["testsPassed"],
+            "inconsistent browser run status/counts")
+    if "tests" in report:
+        rows = report["tests"]
+        require(isinstance(rows, list) and len(rows) == report["testsPassed"] and
+                all(isinstance(row, dict) and row.get("status") == "passed" for row in rows),
+                "inconsistent individual test results")
+    require(report["browser"] and report["viewport"] and report["command"], "missing browser run metadata")
+    require(isinstance(report["pageIds"], list) and set(report["pageIds"]) == set(pages),
+            "report must cover every registered page")
+    required = set().union(*(checks_for(page) for page in pages.values()))
+    require(text_list(report.get("checks")) and set(report["checks"]) >= required, "missing contract checks")
+
+    # A runner can bind what it actually tested. A fresh snapshot cannot repair an
+    # old run's claim about the route/source/tests. Legacy list reports are still
+    # readable by snapshot/verify, but cannot establish a before-change baseline.
+    if any("acceptanceChecks" in page for page in pages.values()):
+        require("pageBindings" in report, "page-specific checks require per-page observations")
+    if "pageBindings" in report:
+        observed = report["pageBindings"]
+        require(isinstance(observed, dict) and set(observed) == set(pages), "report page bindings mismatch")
+        for key, page in pages.items():
+            actual = observed[key]
+            expected = {name: hashes[name] for name in page["sources"] + page["tests"]}
+            require(isinstance(actual, dict) and actual.get("route") == page["route"],
+                    "reported route mismatch: " + key)
+            require(actual.get("files") == expected, "reported source/test hashes mismatch: " + key)
+            require(text_list(actual.get("checks")) and set(actual["checks"]) >= checks_for(page),
+                    "missing checks on route: " + key)
+    return {"files": hashes, "reportSha256": digest(report_path)}, pages, report
+
+
+def grounded_fact(item, anchored, observed_paths, root):
+    require(isinstance(item, dict) and text(item.get("value")), "missing observation")
+    if "status" in item:
+        require(item["status"] in ("observed", "verified"), "observation is not verified")
+    placeholders = {"unknown", "unverified", "not_run", "blocked", "todo", "tbd", "?", "n/a", "未知", "待确认", "未核实"}
+    require(item["value"].strip().casefold() not in placeholders, "unverified observation")
+    refs = item.get("refs")
+    require(isinstance(refs, list) and refs, "missing source citation")
+    for citation in refs:
+        require(isinstance(citation, dict) and text(citation.get("path")) and text(citation.get("quote")),
+                "citation needs path and quote")
+        path, quote = citation["path"], citation["quote"]
+        require(path in anchored, "source absent from Context Pack: " + path)
+        source = project_context.safe_path(root, path)
+        require(quote in source.read_text(encoding="utf-8"), "source quote not found: " + path)
+    require(any(c["path"] in observed_paths for c in refs),
+            "cite a browser-bound page source/test or the before-change browser report")
+    return {"value": item["value"], "refs": [{"path": c["path"], "quote": c["quote"]} for c in refs]}
+
+
+def preflight(root, page_id, task_ref, pack_ref, facts_ref, report_ref, evidence_ref):
+    """Return a stable derived card (including partial findings) without writing any project file."""
+    root = Path(root).resolve()
+    card = {"schema": "existing-page-context/v1", "status": "BLOCKED", "pageId": page_id,
+            "taskRef": task_ref, "inputs": {}, "facts": {}, "missing": []}
+    field = "contextPack"
+    try:
+        for key, field, name in (("pack", "contextPack", pack_ref), ("facts", "facts", facts_ref),
+                                 ("report", "beforeEvidence", report_ref), ("evidence", "beforeEvidence", evidence_ref)):
+            path = project_context.safe_path(root, name)
+            card["inputs"][key] = {"path": name, "sha256": digest(path)}
+        field = "contextPack"
+        pack = load(root / pack_ref)
+        result = project_context.validate(root, pack)
+        require(result["current"], "stale Context Pack: " + ", ".join(result["changed_refs"]))
+        require(pack["task_ref"] == task_ref, "Context Pack task mismatch")
+        card["goalRef"] = pack["goal_ref"]
+        anchored = {entry["ref"] for rows in pack["sources"].values() for entry in rows}
+        require({facts_ref, REGISTRY} <= anchored, "Context Pack must include page facts and page registry")
+        field = "beforeEvidence"
+        current, pages, report = binding(root, root / report_ref)
+        require(load(root / evidence_ref) == current, "stale evidence")
+        require(report.get("phase") == "before-change" and "pageBindings" in report,
+                "before-change browser report with pageBindings required")
+        field = "page"
+        facts = load(root / facts_ref)
+        page = pages.get(page_id)
+        require(isinstance(facts, dict) and page and facts.get("pageId") == page_id and
+                facts.get("route") == page["route"], "facts/registry page or route mismatch")
+        card["route"] = page["route"]
+        field = "referencePage"
+        ref_id = facts.get("referencePageId")
+        ref = pages.get(ref_id)
+        require(ref and ref_id != page_id and ref["route"] != page["route"],
+                "distinct registered, browser-tested reference route required")
+        layout = page.get("layout")
+        require(text(layout) and layout == ref.get("layout") and layout in page["sources"] and
+                layout in ref["sources"], "shared registered layout source required")
+        selection = facts.get("referenceAcceptance")
+        requirements = {entry["ref"] for entry in pack["sources"]["requirements"]}
+        excluded = {facts_ref, REGISTRY, pack_ref, evidence_ref, report_ref, *pack["dependencies"]}
+        require(isinstance(selection, dict) and text(selection.get("path")) and
+                selection["path"] in requirements - excluded and text(selection.get("quote")),
+                "cite the existing project record selecting the accepted reference")
+        quote = selection["quote"]
+        require(ref["route"] in quote and
+                quote in project_context.safe_path(root, selection["path"]).read_text(encoding="utf-8"),
+                "reference selection does not cite this route in the current project record")
+        card["referencePage"] = {"id": ref_id, "route": ref["route"], "layout": layout,
+                                 "selection": {"path": selection["path"], "quote": quote},
+                                 "reportRef": report_ref, "passingChecks": sorted(checks_for(ref))}
+        field = "sources"
+        paths = set(page["sources"] + page["tests"] + ref["sources"] + ref["tests"])
+        require(paths <= anchored, "Context Pack missing: " + ", ".join(sorted(paths - anchored)))
+        # A facts sheet cannot authenticate its own assertions, even when hashed by
+        # the Pack. Each fact needs an independently bound source or observation.
+        anchored = anchored - {facts_ref, REGISTRY, pack_ref, evidence_ref, *pack["dependencies"]}
+        observed_paths = paths | {report_ref}
+        anchored.add(report_ref)  # independently bound by the verified UI snapshot
+        card["sources"] = {name: current["files"][name] for name in sorted(paths)}
+        field = "facts"
+        observations = facts.get("facts")
+        require(isinstance(observations, dict), "missing facts object")
+        for field in FACTS:
+            try:
+                item = observations.get(field)
+                if field == "components":
+                    require(isinstance(item, list) and item, "missing reusable component/source list")
+                    card["facts"][field] = [grounded_fact(component, anchored, observed_paths, root) for component in item]
+                else:
+                    card["facts"][field] = grounded_fact(item, anchored, observed_paths, root)
+            except (KeyError, OSError, ValueError, TypeError) as exc:
+                card["missing"].append({"field": field, "reason": str(exc)})
+    except (KeyError, OSError, ValueError, TypeError, AttributeError) as exc:
+        card["missing"].append({"field": field, "reason": str(exc)})
+    if len(json.dumps(card, ensure_ascii=False).encode("utf-8")) > MAX_CARD_BYTES:
+        card.pop("sources", None)
+        card.pop("referencePage", None)
+        card["facts"] = {}
+        card["missing"] = [{"field": "size", "reason": "summarize observations and quotations to fit a 32 KiB card"}]
+    if not card["missing"]:
+        card["status"] = "PASS"
+    return card
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["snapshot", "verify", "preflight"])
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--report", required=True)
+    parser.add_argument("--evidence", required=True)
+    parser.add_argument("--page", help="registered target page id (preflight)")
+    parser.add_argument("--task", help="current project task path (preflight)")
+    parser.add_argument("--pack", help="current Project Context Pack path (preflight)")
+    parser.add_argument("--facts", help="project's task-specific page facts path (preflight)")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    if args.mode == "preflight":
+        if not all((args.page, args.task, args.pack, args.facts)):
+            parser.error("preflight needs --page, --task, --pack and --facts")
+        card = preflight(root, args.page, args.task, args.pack, args.facts, args.report, args.evidence)
+        print(json.dumps(card, ensure_ascii=False, indent=2))
+        return 0 if card["status"] == "PASS" else 1
+    try:
+        # Relative CLI paths use the selected project root in every mode. Existing
+        # snapshot/verify callers can still pass absolute CI artifact locations.
+        current, _, _ = binding(root, root / args.report)
+        evidence = root / args.evidence
+        if args.mode == "snapshot":
+            evidence.parent.mkdir(parents=True, exist_ok=True)
+            evidence.write_text(json.dumps(current, indent=2) + "\n")
+        else:
+            require(load(evidence) == current, "stale evidence")
+        print("UI evidence binding passed; browser execution must be verified by CI")
+        return 0
+    except (KeyError, OSError, ValueError, TypeError, AttributeError) as exc:
+        parser.exit(1, str(exc) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+COLLABORATION_ASSET_36
+fi
+
+create_file_if_missing "docs/codex-list-contract.md"
+if [ ! -s "docs/codex-list-contract.md" ]; then
+cat > "docs/codex-list-contract.md" <<'COLLABORATION_ASSET_37'
+# Codex 列表页规范：第一条可验证闭环
+
+本轮聚焦 Codex，不扩展其他宿主。既有多平台文件保持兼容，不删除、不声称已统一强制执行。
+
+## 已确认规范
+
+搜索区在表格上方；分页区在表格下方；末三列严格为 **创建人 → 最后更新时间 → 操作**。
+`createdBy`、`updatedAt`、`actions` 是语义槽名，不是强制 API 字段名。具体字段由项目映射；缺失数据需解决真实数据契约，不能编造。
+
+初始化生成：
+- `schema/ui/list-page.json`：版本化规范正本。
+- `.agents/skills/frontend-list-contract/SKILL.md`：Codex 原生发现入口，不依赖临时聊天记忆。
+- 根 `AGENTS.md`：列表页任务路由与执行边界。
+- `schema/ui/pages.json`：项目自有页面登记，初始为空，空登记不能获得验收通过。
+- `.ai/tools/check_ui_contracts.py`：验证登记与证据新鲜度，不假装执行浏览器测试。
+
+已有项目使用现有 `--upgrade` 比较/批准流程，不能直接覆盖已修改的规则或 AGENTS.md。规则变更需用户授权；不得为通过验收删除登记、删除测试或放宽列序。
+
+## 在真实项目接入
+
+1. 登记适用路由、源文件、测试文件和真实字段映射。登记应在 review 中与路由清单比较，工具不能发现刻意遗漏的页面。
+2. 使用现有组件库封装合规布局；参考 `examples/codex-list-contract` 的真实页面与浏览器测试，不把示例当成业务验收。
+3. CI 先运行浏览器测试。报告 `pageIds` 必须覆盖全部登记页面。报告格式包含 `exitCode`、`testsPassed`、`testsSkipped`、`browser`、`viewport`、`command`、`checks`；checks 必含 layout、tail-columns、search-behavior、pagination-behavior。报告必须由测试运行器生成。
+4. 测试成功后运行 `python3 .ai/tools/check_ui_contracts.py snapshot --report generated/ui-report.json --evidence generated/ui-evidence.json`。
+5. 交付前用同样参数执行 `verify`。代码、测试、规则或报告变化使旧证据失效。
+
+## 保障与边界
+
+AGENTS.md/Skills 提供模型上下文，不等于保证模型永不违约。证据哈希只防过期误用，不防故意伪造测试报告；CI 必须实际运行测试，并通过审查确保页面登记完整。源文件登记还应包含影响布局的组件、样式和依赖锁。
+
+本仓库 CI 验证框架生成行为及独立浏览器示例。目标业务项目必须接入自己的测试；只有维护者启用 required checks/分支保护后才有合并阻断效果。本轮不修改仓库权限和分支保护，不声称已部署业务页面。加载、空数据、错误恢复和窄屏需要项目特定验收，不能被四个结构反例替代。
+
+## 已有页面改造前取证
+
+在项目已有页面加表单时，Lead 在现有 Task 的 frontmatter 写入 `existing_page_id: demo-list`（替换为项目登记 ID）。新增页面、未标记的旧任务沿用原流程。Lead 和接收审查人负责根据实际改动决定是否标记。一个工作单绑定一个目标页面；多页面改造可拆分工作单。
+
+### 取得改前证据
+
+1. 在业务代码修改前，用项目自己的真实浏览器测试分别打开目标和已验收的同布局参考。在 `schema/ui/pages.json` 为两个不同路由登记 ID、`sources`、`tests`，将 `layout` 指向二者实际共享的布局源文件。列表沿用原有四项契约与字段映射，可用 acceptanceChecks 追加本次交互的验收项。其他页面可显式使用 `contract: "page"` 和本项目的 `acceptanceChecks`。页面类型及验收项变化需与登记的路由一起审查。
+2. 扩展项目已有报告生成器。浏览器观察成功后输出 `phase: "before-change"` 和 `pageBindings[id] = {route, files, checks}`。files 为本次运行登记源及测试的路径到 SHA256 映射。按各路由实际执行的检查填写 checks。报告须覆盖现有登记页面，保留原列表报告的其余字段。失败、跳过、旧哈希及错配路径均应重测。保留单独的改后报告。
+3. 在现有项目事实清单中登记 `pageId`、`route`、`referencePageId`、`referenceAcceptance: {path, quote}`，引录前述参考路由的有效接受记录及适用范围。按 `theme / components / formContainer / portal / themeInheritance / scrollClip / stacking` 写下来源可定位的观察。每项为 `{value, refs: [{path, quote}]}`，components 列表中的每个组件分别注明来源。项目若采用内联容器且没有独立 Portal，应记录实际挂载方式和支持该判断的来源。观察由前端人员或 Agent 追踪实际 DOM、样式与组件后填写；工具复核引文、范围和版本。事实模板见完整框架源码的 `examples/codex-list-contract/page-facts.json`。
+4. 用本任务原有 Project Context Pack 请求覆盖页面登记、事实清单、目标及参考的源和测试，参考选择记录放入 requirements。锁定工作树内容 SHA256。若使用 Git，可在工作单补充 checkout SHA 和未提交差异。改前卡是派生结果，应保存在 pack 之外，避免循环引用。
+
+从目标项目根目录运行。下面变量替换为本次任务的真实项目相对路径，`PAGE_ID` 为已登记 ID。已有新鲜的 snapshot 可直接 verify。为新 attempt 选择未使用的取证目录：
+
+```bash
+python3 -B .ai/tools/check_ui_contracts.py snapshot --report "$BEFORE_REPORT" --evidence "$SNAPSHOT" &&
+python3 -B .ai/tools/check_ui_contracts.py verify --report "$BEFORE_REPORT" --evidence "$SNAPSHOT" &&
+python3 -B .ai/tools/check_ui_contracts.py preflight --page "$PAGE_ID" --task "$TASK" \
+  --pack "$CONTEXT_PACK" --facts "$PAGE_FACTS" --report "$BEFORE_REPORT" --evidence "$SNAPSHOT" > "$NEW_CARD"
+```
+
+`preflight` 本身只读，以 JSON 输出卡，`0` 表示取证条件满足，`1` 表示阻塞。查看 `missing[].field/reason` 补齐对应事实。保留原运行报告、快照和失败记录。输入能核对到项目文件及证据，但引文与结论的语义、参考页的实际批准属于项目审查。
+
+### 将卡交给现有前端工作单
+
+在原 `activation-request/v1` 中增加下列字段，继续原来的 `context_pack_ref`、作用域、影响复核及授权：
+
+```json
+{
+  "existing_page": {
+    "page_id": "demo-list",
+    "facts_ref": "intake/page-facts.json",
+    "report_ref": "generated/ui/run-01/before.json",
+    "evidence_ref": "generated/ui/run-01/snapshot.json",
+    "card_ref": "generated/ui/run-01/card.json"
+  }
+}
+```
+
+使用原 `v15_controller.py plan`。被标记的 Task 缺少绑定、绑错页面、卡过期或有关键缺项时会阻止规划。直接构造 `task-context/v1` 的调用方在同一对象内另外填写 `pack_ref`。卡进入已有任务包，报告与快照留作 freshness 核对。设计或实施通过 Engine 改变页面后，用新版本的交互测试做后验收。意外漂移沿用原 Journal 的恢复与重新规划；前后报告分别保存。
+
+### 在隔离样板复现
+
+在完整 ANS 源码下进入 `examples/codex-list-contract/`，按该示例 README 准备 Node、Playwright 和 Chromium。两条故障命令的预期结果都是两个视口的选项点击断言失败，退出 1。随后固定挂载点的运行预期通过：
+
+```bash
+ANS_FORM_FAULT=clip npm test -- tests/retrofit.spec.cjs
+ANS_FORM_FAULT=mask npm test -- tests/retrofit.spec.cjs
+npm test -- tests/retrofit.spec.cjs
+npm test
+```
+
+回到 ANS 源码根目录，运行 `python3 scripts/check_ui_example_evidence.py --evidence-dir /tmp/ans-page-evidence`。这会在临时生成的独立项目上绑定两份实际浏览器报告、产生页面卡并创建 fixture 计划，验证漏挂、错卡和过期报告。新增表单的失败场景为样板内的重复名称校验，成功场景刷新内存列表；目标项目须使用自身的 API、主题和验收环境。
+
+已安装 ANS 的业务项目从含本能力的固定源码运行 `initdir.sh --upgrade` 预览，再按原流程应用。保留自定义 Skill、页面登记及工作单，人工合并被标为 MERGE 的项。可用 `python3 -B .ai/tools/check_ui_contracts.py preflight --help`、本项目的登记和真实浏览器报告确认安装与接入程度。
+COLLABORATION_ASSET_37
 fi
 
 create_file_if_missing "docs/openspec-integration.md"
 if [ ! -s "docs/openspec-integration.md" ]; then
-cat > "docs/openspec-integration.md" <<'COLLABORATION_ASSET_24'
+cat > "docs/openspec-integration.md" <<'COLLABORATION_ASSET_38'
 # OpenSpec 接入：规格正文与 ANS 执行证据
 
 本适配让一个已选择 OpenSpec 的项目继续使用 ANS 的 Goal、工作单、Context Pack、
@@ -15605,12 +16996,12 @@ fixture 分开记录。成本或效率收益没有同基线测量时仍为 unmea
 - [Lifecycle actions](https://openspec.dev/docs/lifecycle-actions)：动作指引及可靠执行边界。
 - [Schemas](https://openspec.dev/docs/customize-schemas)：定制方式与 fork 的维护成本。
 - [OpenSpec v2.3.0](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.3.0)：本版固定兼容目标。
-COLLABORATION_ASSET_24
+COLLABORATION_ASSET_38
 fi
 
 create_file_if_missing ".ai/skills/ans-openspec/SKILL.md"
 if [ ! -s ".ai/skills/ans-openspec/SKILL.md" ]; then
-cat > ".ai/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_25'
+cat > ".ai/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_39'
 ---
 name: ans-openspec
 description: Bind explicitly selected OpenSpec requirements, scenarios and design to an existing ANS Story, Context Pack and evidence chain. Use when the user opts into OpenSpec for the current project or a Story already contains an openspec binding; ordinary tasks without a binding keep their existing workflow.
@@ -15667,12 +17058,12 @@ Distinguish fixture runs, app-server `runtime_session` and genuine native
 do not establish real host acceptance, grant permissions, authorize main merge or
 deployment, or demonstrate token/time savings. Consult the project guide for
 installation, binding examples, upgrade boundaries and reproducible checks.
-COLLABORATION_ASSET_25
+COLLABORATION_ASSET_39
 fi
 
 create_file_if_missing ".agents/skills/ans-openspec/SKILL.md"
 if [ ! -s ".agents/skills/ans-openspec/SKILL.md" ]; then
-cat > ".agents/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_26'
+cat > ".agents/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_40'
 ---
 name: ans-openspec
 description: Bind explicitly selected OpenSpec requirements, scenarios and design to an existing ANS Story, Context Pack and evidence chain. Use when the user opts into OpenSpec for the current project or a Story already contains an openspec binding; ordinary tasks without a binding keep their existing workflow.
@@ -15729,12 +17120,12 @@ Distinguish fixture runs, app-server `runtime_session` and genuine native
 do not establish real host acceptance, grant permissions, authorize main merge or
 deployment, or demonstrate token/time savings. Consult the project guide for
 installation, binding examples, upgrade boundaries and reproducible checks.
-COLLABORATION_ASSET_26
+COLLABORATION_ASSET_40
 fi
 
 create_file_if_missing ".claude/skills/ans-openspec/SKILL.md"
 if [ ! -s ".claude/skills/ans-openspec/SKILL.md" ]; then
-cat > ".claude/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_27'
+cat > ".claude/skills/ans-openspec/SKILL.md" <<'COLLABORATION_ASSET_41'
 ---
 name: ans-openspec
 description: Bind explicitly selected OpenSpec requirements, scenarios and design to an existing ANS Story, Context Pack and evidence chain. Use when the user opts into OpenSpec for the current project or a Story already contains an openspec binding; ordinary tasks without a binding keep their existing workflow.
@@ -15791,7 +17182,7 @@ Distinguish fixture runs, app-server `runtime_session` and genuine native
 do not establish real host acceptance, grant permissions, authorize main merge or
 deployment, or demonstrate token/time savings. Consult the project guide for
 installation, binding examples, upgrade boundaries and reproducible checks.
-COLLABORATION_ASSET_27
+COLLABORATION_ASSET_41
 fi
 # === COLLABORATION CANDIDATE END ===
 

@@ -1,0 +1,69 @@
+{
+  "kind": "historical_and_synthetic_parser_checks_not_new_browser_execution",
+  "results": [
+    {
+      "case": "clip_historical_two_traces",
+      "result": "PASS",
+      "kind": "2026-12-03 archived trace parser test"
+    },
+    {
+      "case": "mask_historical_two_traces",
+      "result": "PASS",
+      "kind": "2026-12-03 archived trace parser test"
+    },
+    {
+      "case": "fixed_historical_without_trace_requirement",
+      "result": "PASS",
+      "kind": "historical JSON parser only"
+    },
+    {
+      "case": "fixed_missing_traces",
+      "result": "REJECTED",
+      "reason": "one trace.zip attachment is required per viewport"
+    },
+    {
+      "case": "missing_trace_file",
+      "result": "REJECTED",
+      "reason": "[Errno 2] No such file or directory: '/tmp/ans-trace-validation-v9c0zfma/clip/retrofit-existing-list-with-form-at-390/trace.zip'"
+    },
+    {
+      "case": "unreadable_trace_zip",
+      "result": "REJECTED",
+      "reason": "File is not a zip file"
+    },
+    {
+      "case": "duplicate_trace_path",
+      "result": "REJECTED",
+      "reason": "viewports must have distinct traces"
+    },
+    {
+      "case": "full_13_zero_skip",
+      "result": "PASS",
+      "kind": "synthetic parser input only"
+    },
+    {
+      "case": "full_stats_skip",
+      "result": "REJECTED",
+      "reason": "full suite must pass 13 tests without skips"
+    },
+    {
+      "case": "legacy_result_skipped_with_false_clean_stats",
+      "result": "REJECTED",
+      "reason": "full-suite result did not pass"
+    },
+    {
+      "case": "full_runner_error",
+      "result": "REJECTED",
+      "reason": "runner errors or missing result"
+    },
+    {
+      "case": "full_missing_case",
+      "result": "REJECTED",
+      "reason": "full suite must contain 13 test cases"
+    },
+    {
+      "case": "workflow_yaml_and_bash_syntax",
+      "result": "PASS"
+    }
+  ]
+}

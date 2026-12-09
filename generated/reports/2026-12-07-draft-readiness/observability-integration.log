@@ -1,0 +1,9 @@
+test_actual_runner_fixture_and_authorization_preserved (test_target_integration.TargetIntegration.test_actual_runner_fixture_and_authorization_preserved) ... ok
+test_hook_from_config_runs_in_nested_non_git_directory (test_target_integration.TargetIntegration.test_hook_from_config_runs_in_nested_non_git_directory) ... ok
+test_selfcontained_disabled_and_sources_in_sync (test_target_integration.TargetIntegration.test_selfcontained_disabled_and_sources_in_sync) ... ok
+test_v12_upgrade_preserves_business_and_local_rules (test_target_integration.TargetIntegration.test_v12_upgrade_preserves_business_and_local_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 19.488s
+
+OK

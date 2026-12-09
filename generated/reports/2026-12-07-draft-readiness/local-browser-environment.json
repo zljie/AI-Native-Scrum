@@ -1,0 +1,12 @@
+{
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "package_lock_sha256": "06fd590748b642fb83a2f8474096074b21a44cb008584f095f1639456750907d",
+  "browser_env": {},
+  "browser_caches": {
+    "/home/agent/.cache/ms-playwright": false,
+    "/tmp/chromium": false,
+    "/opt/google/chrome/chrome": false,
+    "/usr/bin/chromium": true
+  }
+}

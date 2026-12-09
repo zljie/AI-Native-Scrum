@@ -11,10 +11,13 @@ def obj(properties, optional=()):
 
 def contracts():
     verification = obj({'tests':REFS,'inputs':REFS,'covers':REFS,'command':{'type':'array','items':S,'minItems':1}})
+    existing_page = obj({'page_id': ID, 'pack_ref': S, 'facts_ref': S, 'report_ref': S,
+                         'evidence_ref': S, 'card_ref': S})
     context = obj({'schema':{'const':'task-context/v1'},'run_id':ID,'goal_ref':S,'story_ref':S,'task_ref':S,
                    'signals':REFS,'signal_evidence':{'type':'object','additionalProperties':REFS},'inputs':REFS,
                    'scopes':{'type':'object','additionalProperties':{'type':'array','items':S}},'authorization_ref':S,
-                   'sample_kind':{'enum':['real','fixture']},'verification':verification}, optional=('verification',))
+                   'sample_kind':{'enum':['real','fixture']},'verification':verification,
+                   'existing_page':existing_page}, optional=('verification','existing_page'))
     role = obj({'capabilities':REFS,'contract_ref':S,'profile_ref':S,'enabled':{'type':'boolean'},'priority':{'type':'integer'},'skill_refs':{'type':'array','items':S}}, optional=('skill_refs',))
     registry = obj({'schema':{'const':'agent-capabilities/v1'},'roles':{'type':'object','minProperties':1,'additionalProperties':role}})
     authorization = obj({'schema':{'const':'collaboration-authorization/v1'},'actor':ID,'at':{'type':'string','format':'date-time'},

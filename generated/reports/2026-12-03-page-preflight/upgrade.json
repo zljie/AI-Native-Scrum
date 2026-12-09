@@ -1,0 +1,20 @@
+{
+  "sample_kind": "isolated_legacy_project",
+  "base": "ceee9b889a78554b5c1cad51af03be4681013b66",
+  "candidate_bootstrap_sha256": "b6f50df8f76a928f3447c2fea8f6938abfa0a6ec71ccc883702019c5fa094d33",
+  "dry_run_equal_files": 128,
+  "custom_skill_status": "MERGE",
+  "preserved": {
+    ".ai/skills/frontend-engineering/SKILL.md": "c502ca9cd9e0559b028bc2d3538560e74fbf9ceb8646fff9f17082ad3686088f",
+    "schema/ui/pages.json": "e6c3e1999c588534a48342a0687334467b246f84ca256fd112c29881dcb0eacc",
+    "src/customer.html": "ed2c29e09b0d9b2d698e53e1007b34c16522431c26d2fd81ab7e80dc21706c64",
+    "tests/customer.js": "3dfe3db9a9fde824c14076754f19498521bf20528ef4649b68631f6a6eba06fc"
+  },
+  "checker_sha256": {
+    "old": "515caed2ad731bd9fe93aca0973f5320e30213050b2f23a4fa031981e0d4d9d3",
+    "backup": "515caed2ad731bd9fe93aca0973f5320e30213050b2f23a4fa031981e0d4d9d3",
+    "new": "de8392638aae35bc45a909f00755128dcb95a248b62c49b057e535dfac8cbe08"
+  },
+  "new_entrypoint_in_upgraded_checker": "preflight",
+  "PASS": true
+}
