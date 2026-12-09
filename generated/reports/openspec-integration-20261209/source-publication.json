@@ -1,0 +1,9 @@
+{
+  "local_tested_commit": "61ee06a306b541db84a761b956016dad17bd0ab6",
+  "published_source_commit": "f40b84681d4d6283a479eb3758ed9e4fafd1fb96",
+  "identical_tree_sha": "140a36e6f5a05e70ee438334f3e42d0495e3cd51",
+  "base_commit": "f79a5a5889edf59586cd867c59f238c2e16ad960",
+  "transport": "existing authenticated GitHub connection; no permission or authentication settings changed",
+  "git_tree_match": true,
+  "note": "The local command-line push had no credentials. The existing connected GitHub API created a commit with the identical verified source tree and base. Commit metadata differs; tested bytes do not."
+}

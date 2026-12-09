@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "base_commit": "f79a5a5889edf59586cd867c59f238c2e16ad960",
+  "source_commit": "61ee06a306b541db84a761b956016dad17bd0ab6",
+  "branch": "feat/openspec-integration-20261209",
+  "environment": {
+    "python": "Python 3.12.16",
+    "node": "v24.22.3"
+  },
+  "checks": [
+    {
+      "name": "bootstrap",
+      "command": "python3 scripts/check_bootstrap.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "bootstrap.log"
+    },
+    {
+      "name": "ui-contracts",
+      "command": "python3 scripts/check_ui_contracts.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "ui-contracts.log"
+    },
+    {
+      "name": "collaboration",
+      "command": "python3 -m unittest discover -s collaboration -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "collaboration.log",
+      "test_count": 159
+    },
+    {
+      "name": "observability",
+      "command": "AI_NATIVE_REAL_BOOTSTRAP=1 python3 -m unittest discover -s observability -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "observability.log",
+      "test_count": 59
+    },
+    {
+      "name": "examples",
+      "command": "python3 -m unittest discover -s examples/report_subscription/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "examples.log",
+      "test_count": 7
+    },
+    {
+      "name": "shell",
+      "command": "bash -n initdir.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "shell.log"
+    },
+    {
+      "name": "observability-embed",
+      "command": "python3 observability/embed.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "observability-embed.log"
+    },
+    {
+      "name": "openspec-focused",
+      "command": "python3 -m unittest discover -s collaboration -p 'test_openspec*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "test_count": 44,
+      "included_in": "collaboration",
+      "log": "openspec-focused.log"
+    },
+    {
+      "name": "collaboration-embed",
+      "command": "python3 collaboration/embed.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "observed": {
+        "changed": [],
+        "applied": false,
+        "release": "not_promoted"
+      }
+    },
+    {
+      "name": "diff-whitespace",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "real-upstream-cli",
+      "command": "python3 scripts/check_openspec_cli.py --output /workspace/scratch/c3807fc3e011/openspec-cli-qa/final-61ee06a",
+      "exit_code": 0,
+      "result": "PASS",
+      "command_count": 43,
+      "assertion_count": 23,
+      "summary": "cli-summary.json"
+    }
+  ],
+  "source_provenance": "cli-summary.json#ans_source",
+  "local_suite_provenance": "Full local suites ran before the source commit against the frozen implementation; the 23 source files were unchanged when committed and when the clean-commit real CLI check ran. Reports and iteration status are added later.",
+  "not_run": [
+    "authenticated_project_host",
+    "native_spawn_agent_in_project",
+    "real_business_project_acceptance",
+    "production_database",
+    "deployment",
+    "release",
+    "measured_productivity_benefit"
+  ],
+  "main_ci_run_ids": [
+    48209303259,
+    48209303260,
+    48209303302,
+    48209303369
+  ],
+  "pr_ci": "Read the exact current PR head checks; baseline main CI is not substituted.",
+  "files": {
+    "README.md": {
+      "sha256": "3e05eb6e2643cb279c1f000612711d1cad224e11fb9b59824736f7a9cddf9dc2",
+      "bytes": 9344
+    },
+    "acceptance-mapping-red.json": {
+      "sha256": "c1eeae863be26ce9554524395d199e5d1b0dfb5604c1544c978d1242fc129dc8",
+      "bytes": 3876
+    },
+    "archived-context-pack.json": {
+      "sha256": "1e1bec13ab662ff1ba929c679e9497c0db2e8568810cbb633ae31d6d4ffd0199",
+      "bytes": 2466
+    },
+    "baseline-bootstrap.log": {
+      "sha256": "37816262f55a06f5f5e6da996a11f5c6486e1620d65b45c032d728e8f9860eb1",
+      "bytes": 13205
+    },
+    "bootstrap.log": {
+      "sha256": "59781efa065c89b82b29f551f5ceacb01ce54b369629437fb4eedad53e21012f",
+      "bytes": 13205
+    },
+    "cli-ans-evidence/TASK-001/20261209T033514461474Z-verify.json": {
+      "sha256": "4b571fba42fe234954507b8c51b41d54fbafa129d92ac76565a32e6401bee7d9",
+      "bytes": 2384
+    },
+    "cli-ans-evidence/TASK-001/20261209T033514461474Z-verify.log": {
+      "sha256": "a42fda04e991dba320a50128306f62c7964aa532354e5f2fc83223e8f9aff126",
+      "bytes": 105
+    },
+    "cli-ans-evidence/TASK-001/20261209T033522598467Z-verify.json": {
+      "sha256": "069bf0987aa26dc53341f024dcf3c0e5d853c5054013565f4c0c686937158a61",
+      "bytes": 2536
+    },
+    "cli-ans-evidence/TASK-001/20261209T033522598467Z-verify.log": {
+      "sha256": "26c4b4d1829c4c1c736cc134d13b0407d34dc53c51c3f67dd8b34df0f446c0cb",
+      "bytes": 105
+    },
+    "cli-commands.jsonl": {
+      "sha256": "89e705699a714c29ee05688c9a106d06b4ad13704d94e2bede3af9f7e96f6486",
+      "bytes": 60860
+    },
+    "cli-run.log": {
+      "sha256": "965d5a303c7130c3bb49d2a8128538cd098567556ef1dc5c8d4856c89db183f0",
+      "bytes": 7602
+    },
+    "cli-summary.json": {
+      "sha256": "7960936185f0bfaa8603ec317365b9125877c8fef924d41dc287c0a2d5b8e147",
+      "bytes": 6145
+    },
+    "collaboration.log": {
+      "sha256": "ce97935a168e3bebee221f3ebf13fd8fd520d68cce2e444629d5fbf088ef6a6a",
+      "bytes": 23089
+    },
+    "context-pack.json": {
+      "sha256": "21de10ed9c435b8bc1f6300a66360df71e67490488dad423f9326cdf9e794a45",
+      "bytes": 2386
+    },
+    "examples.log": {
+      "sha256": "74597fd28e6a58294af1e095f1a2a0d3e0663629dea3bd616e26ee113f5a5dfe",
+      "bytes": 1129
+    },
+    "initial-implementation-red.log": {
+      "sha256": "36531b21cbf97020292f3aa9e091879c873df737a8ac494efc0831de57d41b2c",
+      "bytes": 1833
+    },
+    "observability-embed.log": {
+      "sha256": "4f52a6b6ccf4b7734531717ddd1a0f6382c0be7a0c1354c5007cdd8455ec2e47",
+      "bytes": 40
+    },
+    "observability.log": {
+      "sha256": "5a1dbe65afb5cc92cf715f9c5d5cbc33c85a19b3ffee268625a41cfdff28a521",
+      "bytes": 7085
+    },
+    "openspec-focused.log": {
+      "sha256": "8249a3a4537a28bb3f6b7bf1af89af97a376745120d9de326169c840d42a6283",
+      "bytes": 7501
+    },
+    "shell.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "source-publication.json": {
+      "sha256": "56f711b9645e8ceba09c310453543903c452e77202bb41ecba684eae939df560",
+      "bytes": 617
+    },
+    "story-contract.md": {
+      "sha256": "4c1b82517f773b92dc8a2f4fffa23155531199195cef886c426a6cf793e551b2",
+      "bytes": 2665
+    },
+    "ui-contracts.log": {
+      "sha256": "a64226cb390229f5928a896219b10916b6054cbe0c58af2b9ec680b539a3b881",
+      "bytes": 110
+    }
+  },
+  "published_source_commit": "f40b84681d4d6283a479eb3758ed9e4fafd1fb96",
+  "identical_source_tree": "140a36e6f5a05e70ee438334f3e42d0495e3cd51"
+}

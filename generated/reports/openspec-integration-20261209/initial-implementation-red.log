@@ -1,0 +1,53 @@
+test_external_body_passes_existing_requirements_without_copy (test_openspec_integration.OpenSpecIntegrationTests.test_external_body_passes_existing_requirements_without_copy) ... FAIL
+
+======================================================================
+FAIL: test_external_body_passes_existing_requirements_without_copy (test_openspec_integration.OpenSpecIntegrationTests.test_external_body_passes_existing_requirements_without_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c3807fc3e011/ANS-openspec-integration/collaboration/test_openspec_integration.py", line 61, in test_external_body_passes_existing_requirements_without_copy
+    self.assertEqual(code, 0, text)
+AssertionError: 1 != 0 : {
+  "findings": [
+    {
+      "severity": "ERROR",
+      "code": "UNDEFINED_ITEM",
+      "location": "wiki/workitems/STORY-001.md:28",
+      "subject": "AC-01",
+      "message": "declared item has no matching section heading in the Story"
+    },
+    {
+      "severity": "ERROR",
+      "code": "BROKEN_REFERENCE",
+      "location": "wiki/workitems/STORY-001.md:55",
+      "subject": "TC-P-01",
+      "message": "AC-01 test has no matching TC-* section heading"
+    },
+    {
+      "severity": "ERROR",
+      "code": "BROKEN_REFERENCE",
+      "location": "wiki/workitems/STORY-001.md:56",
+      "subject": "TC-N-01",
+      "message": "AC-01 test has no matching TC-* section heading"
+    }
+  ],
+  "stories": {
+    "STORY-001": "NOT_READY"
+  },
+  "solution_packs": {},
+  "goal_gaps": [],
+  "summary": {
+    "checked": 1,
+    "legacy": 0,
+    "solution_packs": 0,
+    "ready": 0,
+    "errors": 3,
+    "blockers": 0,
+    "gaps": 0
+  }
+}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.608s
+
+FAILED (failures=1)

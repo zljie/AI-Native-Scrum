@@ -30,7 +30,8 @@ def assets(root):
     result['docs/agent-collaboration.md']=(root/'docs/agent-collaboration.md').read_text()
     result['.ai/collaboration/.gitignore']='*\n'
     # V1.5 candidate: explicit project evidence, bounded activation and derived journal views.
-    for name in ('project_context.py', 'v15_activation.py', 'v15_graph.py', 'v15_controller.py', 'host_contract.py'):
+    for name in ('project_context.py', 'v15_activation.py', 'v15_graph.py', 'v15_controller.py', 'host_contract.py',
+                 'openspec_binding.py', 'openspec_bridge.py'):
         result['.ai/tools/' + name] = (root/'collaboration'/name).read_text()
     result['docs/v1.5-collaboration.md'] = (root/'docs/v1.5-collaboration.md').read_text()
     for name in PRACTICE_NAMES:
@@ -38,6 +39,9 @@ def assets(root):
     result['docs/professional-agent-baselines.md'] = (root/'docs/professional-agent-baselines.md').read_text()
     result['.ai/tools/check_ui_contracts.py'] = (root/'collaboration/check_ui_contracts.py').read_text()
     result['docs/codex-list-contract.md'] = (root/'docs-codex-list-contract.md').read_text()
+    result['docs/openspec-integration.md'] = (root/'docs/openspec-integration.md').read_text()
+    for prefix in ('.ai/skills', '.agents/skills', '.claude/skills'):
+        result[prefix + '/ans-openspec/SKILL.md'] = (root/'collaboration/openspec_skill.md').read_text()
     return result
 
 def render(root):
@@ -82,11 +86,18 @@ role prose. Authorization within scope continues; do not re-ask at every handoff
 |---|---|
 | Bounded activation, handoffs, rework, status and trace | `python3 .ai/tools/agent_collaboration.py --help` |
 | Runtime session transport (invoked by coordinator) | `.ai/tools/codex_adapter.py` |
+| Optional OpenSpec specifications, existing ANS execution | `.ai/skills/ans-openspec/SKILL.md` |
 
 Read docs/agent-collaboration.md. Missing native runtime or login is a blocker, not
 permission to label role simulation as real collaboration. Codex app-server independent
 threads are runtime_session, not parent spawn_agent children. Candidate is NOT a V1.4
 release. Never change protected business rules, auto-approve, deploy or access secrets.
+
+Use the OpenSpec route only when requested or when the current Story contains an
+OpenSpec binding. Keep specification prose in its selected source, use the existing
+Context Pack and evidence checks, and preserve the same execution owner. Read
+docs/openspec-integration.md; artifact completion and checkboxes do not prove tests
+or acceptance. Bootstrap does not install OpenSpec or initialize its configuration.
 '''
     text=base.managed(text,'<!-- COLLABORATION ROUTES BEGIN -->','<!-- COLLABORATION ROUTES END -->',routes,before='# Memory Layers\n')
     readme=base.managed((root/'README.md').read_text(),'<!-- COLLABORATION CANDIDATE BEGIN -->','<!-- COLLABORATION CANDIDATE END -->','''## Collaboration candidate (not V1.4 released)
@@ -97,6 +108,16 @@ expert is optional and independent. Existing framework version remains 1.3 until
 gates including a real authenticated multi-role run pass. Mock tests never qualify as live.
 Read [candidate scope and activation](docs/agent-collaboration.md) and the iteration report
 under docs/iterations/. No target project is upgraded or telemetry enabled by this commit.
+
+### Optional OpenSpec integration
+
+Projects that choose OpenSpec can keep specification prose there and retain ANS
+Goal/AC/TC traceability, execution and evidence. The adapter binds selected source
+versions, rejects stale reports, and preserves explicit archive/rebind recovery.
+Bootstrap adds the optional tools and `ans-openspec` guide; it neither installs the
+CLI nor changes project OpenSpec configuration. Start with the
+[OpenSpec integration quickstart](docs/openspec-integration.md). Real CLI fixture
+compatibility, authenticated host acceptance and business acceptance are separate.
 ''',before='# What This Repository Contains\n')
     warm=base.managed((root/'00_AI_WARMUP.md').read_text(),'<!-- COLLABORATION WARMUP BEGIN -->','<!-- COLLABORATION WARMUP END -->','''## Collaboration candidate diagnostics (not release acceptance)
 

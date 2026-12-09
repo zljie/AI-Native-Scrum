@@ -35,6 +35,16 @@ expert is optional and independent. Existing framework version remains 1.3 until
 gates including a real authenticated multi-role run pass. Mock tests never qualify as live.
 Read [candidate scope and activation](docs/agent-collaboration.md) and the iteration report
 under docs/iterations/. No target project is upgraded or telemetry enabled by this commit.
+
+### Optional OpenSpec integration
+
+Projects that choose OpenSpec can keep specification prose there and retain ANS
+Goal/AC/TC traceability, execution and evidence. The adapter binds selected source
+versions, rejects stale reports, and preserves explicit archive/rebind recovery.
+Bootstrap adds the optional tools and `ans-openspec` guide; it neither installs the
+CLI nor changes project OpenSpec configuration. Start with the
+[OpenSpec integration quickstart](docs/openspec-integration.md). Real CLI fixture
+compatibility, authenticated host acceptance and business acceptance are separate.
 <!-- COLLABORATION CANDIDATE END -->
 
 # What This Repository Contains

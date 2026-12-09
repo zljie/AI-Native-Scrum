@@ -1,0 +1,12 @@
+{
+  "name": "ans-openspec-compatibility",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned optional upstream CLI for ANS OpenSpec compatibility checks",
+  "engines": {
+    "node": "^22.20.0 || ^24.0.0"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.3.0"
+  }
+}

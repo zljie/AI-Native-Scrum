@@ -40,3 +40,34 @@ jobs:
           path: generated/reports/collaboration-demo/
           if-no-files-found: error
           retention-days: 7
+
+  openspec-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: examples/openspec-integration/toolchain/package-lock.json
+      - name: Install the pinned upstream CLI locally
+        run: npm ci --prefix examples/openspec-integration/toolchain --ignore-scripts --no-audit --no-fund
+      - name: Actual upstream CLI and generated ANS integration
+        run: python3 scripts/check_openspec_cli.py --output generated/reports/openspec-cli-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openspec-cli-node-${{ matrix.node }}-fixture-not-live-host
+          path: generated/reports/openspec-cli-ci/
+          if-no-files-found: error
+          retention-days: 7
