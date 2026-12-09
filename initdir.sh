@@ -115,6 +115,7 @@ site/README.md
 .ai/tools/check_acceptance.py
 .ai/tools/check_framework.py
 .ai/tools/check_workflow.py
+.ai/tools/transition_task.py
 .ai/tools/agent_handoff.py
 .ai/tools/check_gates.py
 .ai/tools/local_agent_runner.py
@@ -861,6 +862,7 @@ create_file_if_missing ".ai/tools/evidence.py"
 create_file_if_missing ".ai/tools/check_acceptance.py"
 create_file_if_missing ".ai/tools/check_framework.py"
 create_file_if_missing ".ai/tools/check_workflow.py"
+create_file_if_missing ".ai/tools/transition_task.py"
 create_file_if_missing ".ai/tools/agent_handoff.py"
 create_file_if_missing ".ai/tools/check_gates.py"
 create_file_if_missing ".ai/tools/local_agent_runner.py"
@@ -1563,9 +1565,10 @@ exemption explicitly.
 | Answer knowledge questions | `.ai/skills/query/SKILL.md` |
 | Inspect knowledge consistency | `.ai/skills/lint/SKILL.md` |
 | Check six-view requirement contracts (report only) | `python3 .ai/tools/check_requirements.py` |
-| Record or verify bound RED/GREEN evidence | `python3 .ai/tools/evidence.py run|verify` |
+| Record or verify bound RED/GREEN/VERIFY evidence | `python3 .ai/tools/evidence.py run|verify` |
 | Follow Goal → AC → test → evidence and acceptance records; change impact (report only) | `python3 .ai/tools/check_acceptance.py [impact ID]` |
 | Check Task status changes and open human decisions (report only) | `python3 .ai/tools/check_workflow.py` |
+| Move a Task status along `schema/workitem-types.yaml` transitions and append `Status History` | `python3 .ai/tools/transition_task.py` |
 | Check that Skills, tools and hooks are reachable (report only) | `python3 .ai/tools/check_framework.py` |
 | Validate or append one role-to-role handoff (never approves a gate) | `python3 .ai/tools/agent_handoff.py validate|create --input PATH` |
 | Check current Test Verify / Ops Ready evidence (report only) | `python3 .ai/tools/check_gates.py --review PATH` |
@@ -2433,6 +2436,27 @@ goal_contract:
   automatic_enforcement: false
   hooks_advisory_only: true
 
+evolution:
+  role_scoped_recall_max_items: 3
+  promotion_min_projects: 2
+  desensitization_required: true
+  targets: [role_playbook, skill, policy, check_script]
+  upstream_auto_apply: false
+
+delivery_slice:
+  mode: vertical_playable_slice
+  default_tasks_per_goal_min: 3
+  default_tasks_per_goal_max: 6
+  forbid_horizontal_red_wall: true
+  require_first_slice_runnable_entry: true
+  preserve_original_experience_intent: true
+  ui_visual_gate_required_for_ui_goals: true
+  warm_session_reuse_for_sequential_slices: true
+  warm_session_max_slices_per_thread: 4
+  warm_session_max_prior_tokens: 2000000
+  ui_foundation_tier_routing: true
+  two_strike_tier_escalation_threshold: 2
+
 EOF
 
 fi
@@ -3128,6 +3152,11 @@ id: ADR-XXX
 type: adr
 title:
 status: proposed
+iteration:
+decision_id:
+kind:
+stance:
+outcome_status: pending
 created_at:
 updated_at:
 ---
@@ -3138,7 +3167,11 @@ updated_at:
 
 # Alternatives
 
+## Guided Q&A Confirmation
+
 # Consequences
+
+## Outcome Retrofill
 
 # Related WorkItems
 
@@ -4016,6 +4049,27 @@ Task's Implementation Constraints and Verification as described in
 `.ai/skills/experience-director/SKILL.md`. Do not quietly downgrade them when
 the code makes them harder; report the difference first.
 
+## Vertical Playable Slices (ANS V2)
+
+Follow `schema/policies.yaml` `delivery_slice`:
+
+- Prefer **3–6 coarse-grained, end-to-end playable vertical slices per Goal**
+  instead of 15–25 horizontal micro-tasks. Each separate Agent session incurs
+  cold-start context overhead, and horizontal fragmentation causes cross-task
+  RED/GREEN dependency deadlocks.
+- **Slice 1 must establish a runnable vertical entry** (CLI / HTTP server /
+  real rendered UI or Canvas + HUD), never deferring user-visible wiring to the
+  final task or leaving an empty placeholder box.
+- **Forbid horizontal RED walls (`forbid_horizontal_red_wall: true`)**: do not
+  spawn one separate `test_agent` Task per Story ahead of all `developer_agent`
+  Tasks. Consolidate the Goal's executable black-box acceptance, invariant /
+  solvability checks, and real browser E2E checks into **1–2 cohesive
+  `test_agent` executable-spec Tasks** that downstream vertical slices run
+  continuously until GREEN.
+- Preserve the user's original experience and visual intent verbatim across
+  decomposition (`preserve_original_experience_intent: true`); never launder a
+  rich visual or interactive requirement into stubbed backend-only functions.
+
 
 # Example
 
@@ -4527,7 +4581,10 @@ the Tasks each one blocks (`python3 .ai/tools/check_workflow.py`).
 ## Status changes
 
 Change a Task's `status` only along `transitions` in
-`schema/workitem-types.yaml` and append one Status History row per change. Act
+`schema/workitem-types.yaml` and append one Status History row per change.
+Prefer `python3 .ai/tools/transition_task.py TASK-XXX --to <state> --role <role> --actor <actor> --ref <ref>`
+so the frontmatter `status` and `Status History` table stay deterministically
+aligned with `schema/workitem-types.yaml` instead of hand-editing Markdown rows. Act
 in the role the move needs: `dev` moves `in_progress → review` once GREEN is
 CURRENT; `ops` may send its authorized operations Task to `review` with current
 operational evidence; `review → done` is a verification pass in the `test`, `tech` or
@@ -4579,6 +4636,10 @@ depends on (Story, implementation):
     python3 .ai/tools/evidence.py run --task TASK-XXX --phase green \
         --tests tests/test_x.py --covers STORY-XXX#TC-P-01 STORY-XXX#TC-N-01 \
         --inputs wiki/workitems/STORY-XXX.md src -- <the same test command>
+    # Post-dev / cross-module verification Task when implementation already exists:
+    python3 .ai/tools/evidence.py run --task TASK-XXX --phase verify \
+        --tests tests/test_x.py --covers STORY-XXX#TC-P-01 \
+        --inputs wiki/workitems/STORY-XXX.md src -- <test command>
     python3 .ai/tools/evidence.py verify
     python3 .ai/tools/check_acceptance.py
 
@@ -4587,9 +4648,14 @@ input hashes. A GREEN is rejected unless it repeats the exact command of a
 valid RED covering the same cases, on unchanged test files, after an
 implementation input changed. Trivial or inline commands and import, syntax,
 setup or "no tests ran" failures are not RED. A changed test needs a new RED.
-GREEN turns STALE once any input changes; a Task in `review` or `done` needs
-CURRENT bound evidence. `check_acceptance.py` follows Goal → `GSC-*` → AC →
-case → evidence. Neither tool edits status or records acceptance.
+Use `--phase verify` only for post-dev verification, independent regression or
+cross-module verification Tasks where the implementation already exists; it
+still enforces real test files, non-trivial commands, passing assertions and
+input hashes (`mode: post_dev_verify`), and must never be used to bypass RED on
+unimplemented behavior. GREEN/VERIFY turns STALE once any input changes; a Task
+in `review` or `done` needs CURRENT bound evidence. `check_acceptance.py`
+follows Goal → `GSC-*` → AC → case → evidence. Neither tool edits status or
+records acceptance.
 
 Append attempts to the same Task's Execution Evidence: time, revision or changed
 files, environment/data, actual operation, result and evidence path. Use
@@ -4635,6 +4701,10 @@ Search existing lessons first; update the same lesson for the same root cause.
 Create new records from `schema/templates/learning.md` under `wiki/learning/`
 using the next unused LRN ID. Record source Task/evidence, conditions and limits,
 recipe or root cause, prevention and a check that would detect the problem.
+Fill role-scoped metadata (`role`, `decision_refs`, `signals`, `evolution_target`)
+when applicable so future role recall stays bounded (`schema/policies.yaml`
+`evolution.role_scoped_recall_max_items`); upstream ANS evolution remains
+human-approved only (`upstream_auto_apply: false`).
 Exclude credentials and sensitive customer/account data.
 
 Attribute honestly. A successful result does not show which change caused it.
@@ -5441,7 +5511,8 @@ fix findings in the review pass; they go back through `delivery-loop`.
    Non-Goals) and its `## TDD 引导记录`. For each criterion write one sentence:
    what a person would observe if it is kept.
 2. Chain. Run `python3 .ai/tools/check_acceptance.py`,
-   `python3 .ai/tools/evidence.py verify` and
+   `python3 .ai/tools/evidence.py verify` (checks both TDD `GREEN` and post-dev
+   `VERIFY` bound records) and
    `python3 .ai/tools/check_workflow.py`. Every `GAP`, `STALE`,
    `WAITING_FOR_PERSON`, `UNBOUND_EVIDENCE` and `SELF_VERIFIED` is a finding.
 3. Proof probe, which the tools cannot do. For each AC, open the test behind
@@ -5449,10 +5520,16 @@ fix findings in the review pass; they go back through `delivery-loop`.
    case's forbidden wrong result. Ask: would this test pass on the wrong
    implementation named in the TDD round? If yes, record `WEAK_PROOF`. Check that
    the RED log fails on the behavior the case describes, not on something else.
-4. Scene replay. For user-visible criteria, walk the experience director's path
-   on the running product from the real entry to the task end and record what
-   you actually observed. When it cannot be run, record `NOT_RUN` with the
-   reason; documents, screenshots and mocks never stand in for a run.
+4. Scene replay & Visual Playability Gate. For user-visible criteria (Web UI,
+   Canvas, visual apps or games), unit tests and `check_acceptance.py` coverage
+   NEVER prove the product works: start the real application entry and replay
+   the experience director's path in a real browser at target viewports (e.g.
+   `1280x800` and `1440x900`). Verify real rendered visuals/Canvas (not a blank
+   box or downgraded 2D placeholder), interactive controls wired to the real
+   engine, persisted state where required, and zero `console.error`/`pageerror`.
+   Record `FAIL` or `BLOCKED` whenever the page is unwired, downgraded, or cannot
+   be run (`NOT_RUN` with reason); documents, screenshots of prototypes and unit
+   mocks never stand in for a real run.
 5. Purpose check. Protected Constraints are intact, Non-Goals were not built,
    no unapproved scope drift, and a criterion that depends on real use has an
    observation plan instead of a claim.
@@ -6080,6 +6157,37 @@ INTERPRETERS = {"sh", "bash", "zsh", "dash", "python", "python3", "node", "ruby"
 TRIVIAL = {"true", "false", ":", "exit", "echo", "printf", "test", "["}
 COVERS = re.compile(r"^(STORY|BUG|TASK)-[A-Za-z0-9_-]+#[A-Za-z0-9_-]+$")
 CLAIMS_DONE = ("review", "done")
+DECISION_ADR = re.compile(r"^wiki/decisions/DEC-[^/]+\.md$")
+FRONTMATTER_BLOCK = re.compile(r"\A---\n(.*?)\n---(\n|\Z)", re.DOTALL)
+RETROFILL_FM_LINE = re.compile(r"^(?:outcome_status|updated_at)[ \t]*:.*$", re.MULTILINE)
+RETROFILL_SECTION = re.compile(r"(?:^|\n)## Outcome Retrofill[ \t]*(?:\n[\s\S]*?)?(?=\n#+[ \t]+|\Z)")
+
+
+def canonical_input_bytes(relative, raw):
+    """Strip post-hoc Outcome Retrofill metadata from DEC-*.md ADRs before hashing.
+
+    The approved decision boundary (# Context, # Decision, # Alternatives, # Consequences,
+    status, title, goal, stance) remains strictly hashed; only append-only retrofill notes
+    and outcome_status/updated_at bookkeeping are excluded so post-review retrofill never
+    falsely marks valid GREEN/VERIFY evidence as STALE.
+    """
+    if not DECISION_ADR.match(relative):
+        return raw
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    match = FRONTMATTER_BLOCK.match(text)
+    if match:
+        header = "\n".join(
+            line for line in match.group(1).split("\n") if not RETROFILL_FM_LINE.match(line)
+        )
+        body = text[match.end():]
+        text = f"---\n{header}\n---{match.group(2)}{body}"
+    text = RETROFILL_SECTION.sub("", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return ((text + "\n") if text else "").encode("utf-8")
 
 
 def digest_inputs(root, inputs):
@@ -6091,7 +6199,11 @@ def digest_inputs(root, inputs):
             relative = file.relative_to(root).as_posix()
             if "__pycache__" in relative or relative.startswith((EVIDENCE_DIR + "/", LEGACY_DIR + "/")):
                 continue
-            hashes[relative] = hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else "missing"
+            hashes[relative] = (
+                hashlib.sha256(canonical_input_bytes(relative, file.read_bytes())).hexdigest()
+                if file.is_file()
+                else "missing"
+            )
     return hashes
 
 
@@ -6177,10 +6289,18 @@ def run(root, args):
             problems.append("RED_DID_NOT_FAIL: the check passed before implementation")
         elif INVALID_RED.search(output):
             problems.append("INVALID_RED: failure is an import/syntax/setup error, not a behavior assertion")
+    elif args.phase == "verify":
+        if not passed:
+            problems.append("VERIFY_FAILED: post-dev verification command exited non-zero")
+        elif INVALID_RED.search(output) or re.search(r"(?:^|\n)#\s*tests\s+0\b|\b0\s+passing\b", output, re.IGNORECASE):
+            problems.append("INVALID_VERIFY: no real tests were executed")
+        elif not test_hashes:
+            problems.append("VERIFY_WITHOUT_TESTS: declare real test files via --tests")
     else:
         problems += binding_problems(root, args, test_hashes, other_hashes)
     record = {
         "task": args.task, "phase": args.phase, "command": args.command, "covers": args.covers,
+        **({"mode": "post_dev_verify"} if args.phase == "verify" else {}),
         "started_at": started.isoformat(timespec="microseconds"), "exit_code": result.returncode,
         "result": "PASS" if passed else "FAIL", "valid": not problems, "problems": problems,
         "log": log.relative_to(root).as_posix(), "revision": revision(root),
@@ -6193,6 +6313,9 @@ def run(root, args):
         print(f"ERROR {args.task} {problem}")
     if args.phase == "red":
         print(f"{args.task} RED {'recorded' if not problems else 'rejected'} ({log.relative_to(root)})")
+    elif args.phase == "verify":
+        state = "recorded" if passed and not problems else "rejected" if passed else "failed"
+        print(f"{args.task} VERIFY {state} ({log.relative_to(root)})")
     else:
         state = "recorded" if passed and not problems else "rejected" if passed else "failed"
         print(f"{args.task} GREEN {state} ({log.relative_to(root)})")
@@ -6211,19 +6334,20 @@ def task_statuses(root):
 
 
 def green_state(root, task):
-    """Return (state, detail, latest GREEN record or None)."""
-    greens = [r for r in records(root, task) if r["phase"] == "green"]
+    """Return (state, detail, latest GREEN/VERIFY record or None)."""
+    greens = [r for r in records(root, task) if r["phase"] in ("green", "verify")]
     if not greens:
         return "NONE", "no GREEN evidence", None
     latest = greens[-1]
+    label = "VERIFY" if latest["phase"] == "verify" else "GREEN"
     recorded = {item["path"]: item["sha256"] for item in latest["inputs"]}
     current = digest_inputs(root, sorted(recorded))
     changed = sorted(path for path in recorded if current.get(path, "missing") != recorded[path])
     if latest["result"] != "PASS" or not latest["valid"]:
-        return "FAIL", f"latest GREEN failed or was rejected ({latest['log']})", latest
+        return "FAIL", f"latest {label} failed or was rejected ({latest['log']})", latest
     if changed:
-        return "STALE", "inputs changed since GREEN: " + ", ".join(changed), latest
-    return "CURRENT", f"GREEN matches inputs ({latest['log']})", latest
+        return "STALE", f"inputs changed since {label}: " + ", ".join(changed), latest
+    return "CURRENT", f"{label} matches inputs ({latest['log']})", latest
 
 
 def verify(root, args):
@@ -6254,7 +6378,7 @@ def main():
     commands = parser.add_subparsers(dest="action", required=True)
     record = commands.add_parser("run", help="run a verification command and record evidence")
     record.add_argument("--task", required=True)
-    record.add_argument("--phase", choices=("red", "green"), required=True)
+    record.add_argument("--phase", choices=("red", "green", "verify"), required=True)
     record.add_argument("--tests", nargs="+", required=True, help="test files or folders the command runs")
     record.add_argument("--covers", nargs="+", required=True,
                         help="cases checked: STORY-XXX#TC-*, BUG-XXX#TC-* or TASK-XXX#<item>")
@@ -6875,6 +6999,250 @@ if __name__ == "__main__":
 CHECK_WORKFLOW_PY
 
 chmod +x .ai/tools/check_workflow.py
+
+fi
+
+if [ ! -s ".ai/tools/transition_task.py" ]; then
+
+cat > .ai/tools/transition_task.py <<'TRANSITION_TASK_PY'
+#!/usr/bin/env python3
+"""Deterministic Task status transition CLI aligned with schema/workitem-types.yaml.
+
+Updates YAML frontmatter `status:` and appends schema-validated Markdown table
+rows under `## Status History` (`| at | from | to | role | actor | ref |`).
+Enforces `transitions` rules, rejects unauthorized role moves (such as dev
+marking a Task done or an Agent cancelling a Task), and safely bridges a legal
+two-hop `ready -> in_progress -> review` when requested by `dev` or `ops`.
+"""
+
+import argparse
+from datetime import datetime, timezone
+from pathlib import Path
+import re
+import sys
+
+
+SCHEMA = "schema/workitem-types.yaml"
+FRONTMATTER = re.compile(r"\A---\n(.*?)\n---(?:\n|$)", re.DOTALL)
+ROW = re.compile(r"^[ \t]*-[ \t]*\{(.*)\}[ \t]*$")
+RESUME = "resume_state"
+NEEDS_REF = ("done", "cancelled")
+ROLE_ALIASES = {
+    "developer_agent": "dev",
+    "database_agent": "dev",
+    "test_agent": "test",
+    "architect_agent": "tech",
+    "product_agent": "pm",
+    "ops_agent": "ops",
+    "director": "pm",
+}
+
+
+def flow_map(text):
+    values = {}
+    for key, value in re.findall(r"(\w+):[ \t]*(\[[^\]]*\]|[^,}]+)", text):
+        value = value.strip()
+        values[key] = [v.strip() for v in value.strip("[]").split(",") if v.strip()] if value.startswith("[") else value
+    return values
+
+
+def load_schema(root):
+    path = root / SCHEMA
+    if not path.is_file():
+        raise RuntimeError(f"missing {SCHEMA}")
+    text = path.read_text(errors="replace")
+    lifecycle = text.partition("\nlifecycle:\n")[2]
+    lifecycle = re.split(r"\n\S", lifecycle, maxsplit=1)[0]
+    states = set(re.findall(r"^[ \t]+- ([a-z_]+)[ \t]*$", lifecycle, re.MULTILINE))
+    block = text.partition("\ntransitions:\n")[2]
+    rules = []
+    for line in block.splitlines():
+        if line and not line[0].isspace() and not line.startswith("#"):
+            break
+        match = ROW.match(line)
+        if match:
+            row = flow_map(match.group(1))
+            rules.append({"from": set(row.get("from", [])), "to": row.get("to", ""), "by": set(row.get("by", []))})
+    return states, rules
+
+
+def field(header, key):
+    match = re.search(rf"^{re.escape(key)}:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
+    return match.group(1).strip().strip("'\"") if match else ""
+
+
+def parse_history(text):
+    section = re.search(r"^## Status History[ \t]*\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    if not section:
+        return None, []
+    rows = []
+    for line in section.group(1).splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not line.strip().startswith("|") or len(cells) < 6:
+            continue
+        if cells[0].lower() == "at" or set(cells[0]) <= set("-: "):
+            continue
+        rows.append(dict(zip(("at", "from", "to", "role", "actor", "ref"), cells[:6])))
+    return section, rows
+
+
+def allowed_move(rules, src, dst, role, before_block=""):
+    matching = [r for r in rules if src in r["from"] and (r["to"] == dst or (r["to"] == RESUME and dst == before_block))]
+    if not matching:
+        return False, f"transition {src}->{dst} is not in {SCHEMA}"
+    if not any(role in r["by"] for r in matching):
+        allowed = ", ".join(sorted(set().union(*(r["by"] for r in matching))))
+        return False, f"role '{role}' cannot move {src}->{dst} (allowed: {allowed})"
+    return True, ""
+
+
+def resolve_task_path(root, target):
+    p = Path(target)
+    if p.is_file():
+        return p.resolve()
+    candidate = root / target
+    if candidate.is_file():
+        return candidate.resolve()
+    direct = root / "wiki/workitems" / (target if target.endswith(".md") else f"{target}.md")
+    if direct.is_file():
+        return direct.resolve()
+    for found in sorted((root / "wiki/workitems").rglob("*.md")) if (root / "wiki/workitems").is_dir() else []:
+        if found.stem.upper() == target.upper():
+            return found.resolve()
+    raise FileNotFoundError(f"cannot locate Task file for '{target}'")
+
+
+def sanitize_cell(value):
+    return str(value or "").replace("|", "/").replace("\n", " ").strip()
+
+
+def render_table(rows):
+    lines = [
+        "| at | from | to | role | actor | ref |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {sanitize_cell(r['at'])} | {sanitize_cell(r['from'])} | {sanitize_cell(r['to'])} "
+            f"| {sanitize_cell(r['role'])} | {sanitize_cell(r['actor'])} | {sanitize_cell(r['ref'])} |"
+        )
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Transition an ANS Task status and append a valid Status History table row.")
+    parser.add_argument("task", help="Task ID (e.g. TASK-001) or relative path to Task markdown")
+    parser.add_argument("--root", default=".", help="workflow root")
+    parser.add_argument("--to", required=True, help="target lifecycle status (e.g. in_progress, review, done, blocked)")
+    parser.add_argument("--role", required=True, help="acting role (pm|tech|test|dev|ops|human or agent role alias)")
+    parser.add_argument("--actor", default="Codex", help="actor name recorded in Status History")
+    parser.add_argument("--ref", default="", help="evidence or decision reference (required for done/cancelled)")
+    parser.add_argument("--allow-self-verify", action="store_true", help="allow same actor on review->done (check_workflow still warns)")
+    args = parser.parse_args()
+
+    root = Path(args.root).resolve()
+    states, rules = load_schema(root)
+    role = ROLE_ALIASES.get(args.role.strip(), args.role.strip())
+    dst = args.to.strip()
+    if dst not in states:
+        print(f"ERROR unknown target status '{dst}' (valid: {', '.join(sorted(states))})", file=sys.stderr)
+        return 1
+    if dst in NEEDS_REF and not args.ref.strip():
+        print(f"ERROR moving to '{dst}' requires --ref <evidence_or_decision_path>", file=sys.stderr)
+        return 1
+
+    path = resolve_task_path(root, args.task)
+    text = path.read_text(errors="replace")
+    fm = FRONTMATTER.match(text)
+    if not fm:
+        print(f"ERROR missing YAML frontmatter in {path}", file=sys.stderr)
+        return 1
+    header = fm.group(1)
+    current = field(header, "status") or "proposed"
+    task_id = field(header, "id") or path.stem
+    section, rows = parse_history(text)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    # Seed initial proposed->ready row if Task starts in ready with empty history
+    new_rows = list(rows)
+    if not new_rows and current == "ready":
+        new_rows.append({
+            "at": today, "from": "proposed", "to": "ready",
+            "role": "tech", "actor": "ans-workbench", "ref": "initial-ready",
+        })
+    elif not new_rows and current not in ("", "proposed"):
+        print(f"ERROR {task_id} has status '{current}' with empty Status History; repair history before transitioning", file=sys.stderr)
+        return 1
+
+    before_block = ""
+    implementer = ""
+    for r in new_rows:
+        if r["to"] == "blocked":
+            before_block = r["from"]
+        if r["to"] == "review":
+            implementer = r["actor"]
+    last_state = new_rows[-1]["to"] if new_rows else current
+    if last_state != current:
+        print(f"ERROR {task_id} frontmatter status '{current}' disagrees with last Status History row '{last_state}'", file=sys.stderr)
+        return 1
+
+    if current == dst:
+        # Idempotent: still normalize empty-history ready table if seeded
+        if len(new_rows) == len(rows):
+            print(f"OK {task_id} already {dst} (no change)")
+            return 0
+        hops = []
+    else:
+        ok, err = allowed_move(rules, current, dst, role, before_block)
+        if ok:
+            hops = [(current, dst)]
+        elif dst == "review" and current in ("proposed", "ready", "planned") and role in ("dev", "ops"):
+            ok1, err1 = allowed_move(rules, current, "in_progress", role, before_block)
+            ok2, err2 = allowed_move(rules, "in_progress", "review", role, before_block)
+            if ok1 and ok2:
+                hops = [(current, "in_progress"), ("in_progress", "review")]
+            else:
+                print(f"ERROR {task_id}: {err1 or err2}", file=sys.stderr)
+                return 1
+        else:
+            print(f"ERROR {task_id}: {err}", file=sys.stderr)
+            return 1
+
+    if dst == "done" and implementer and args.actor.strip() == implementer and not args.allow_self_verify:
+        print(f"ERROR {task_id}: actor '{args.actor}' implemented this Task (review) and cannot independently mark it done", file=sys.stderr)
+        return 1
+
+    ref_text = args.ref.strip() or f"{task_id}->{dst}"
+    for src_s, dst_s in hops:
+        new_rows.append({
+            "at": today, "from": src_s, "to": dst_s,
+            "role": role, "actor": args.actor.strip(), "ref": ref_text,
+        })
+
+    new_header = re.sub(r"^(status:[ \t]*).*$", rf"\g<1>{dst}", header, count=1, flags=re.MULTILINE)
+    if new_header == header and not re.search(r"^status:", header, re.MULTILINE):
+        new_header = header + f"\nstatus: {dst}"
+    updated = f"---\n{new_header}\n---" + text[fm.end() - (1 if text[fm.end() - 1 : fm.end()] == "\n" else 0):]
+    table_block = "## Status History\n\n" + render_table(new_rows) + "\n"
+    sec_match = re.search(r"^## Status History[ \t]*\n.*?(?=^## |\Z)", updated, re.MULTILINE | re.DOTALL)
+    if sec_match:
+        updated = updated[:sec_match.start()] + table_block + ("\n" if sec_match.end() < len(updated) else "") + updated[sec_match.end():]
+    else:
+        updated = updated.rstrip() + "\n\n" + table_block
+
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(updated, encoding="utf-8")
+    tmp.replace(path)
+    chain = " -> ".join([current] + [d for _, d in hops])
+    print(f"OK {task_id} transitioned {chain} by {role}/{args.actor}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+TRANSITION_TASK_PY
+
+chmod +x .ai/tools/transition_task.py
 
 fi
 
@@ -8168,6 +8536,10 @@ type: learning
 title:
 category: pitfall
 status: candidate
+role: cross_role
+decision_refs: []
+signals: []
+evolution_target: none
 derived_from: []
 evidence: []
 attribution:
@@ -8221,6 +8593,13 @@ accepts a method, not its causal effect.
 Human confirmation is not a measured gain. Reuse benefit is unmeasured unless
 comparable baseline and reuse measurements include known costs and evidence.
 Missing measurements and legacy records without a benefit field mean unmeasured.
+Role-scoped recall uses `role` (`director`, `product_agent`, `architect_agent`,
+`developer_agent`, `database_agent`, `test_agent`, `ops_agent`, or `cross_role`)
+and `signals` to surface at most 3 matching lessons per task without bloating
+context. `evolution_target` (`none`, `role_playbook`, `skill`, `policy`, or
+`check_script`) marks where a desensitized lesson may be proposed upstream after
+cross-project reuse or explicit governance approval; upstream ANS rules are
+never auto-modified from a single run.
 EOF
 
 fi

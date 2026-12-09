@@ -418,6 +418,7 @@ The repository will be expanded into a structure similar to:
 │       ├── check_requirements.py
 │       ├── check_framework.py
 │       ├── check_workflow.py
+│       ├── transition_task.py
 │       ├── check_acceptance.py
 │       ├── evidence.py
 │       ├── agent_handoff.py
@@ -1022,6 +1023,15 @@ Existing Implementations
 
 It then creates canonical engineering Tasks.
 
+Under ANS V2 (`schema/policies.yaml` `delivery_slice:`), prefer **3–6 coarse-grained
+vertical playable slices per Goal** rather than 15–25 horizontal micro-tasks:
+Slice 1 wires a runnable vertical entry (including rendered UI/Canvas for visual Goals),
+`forbid_horizontal_red_wall: true` consolidates black-box acceptance/invariant/browser
+checks into 1–2 cohesive executable-spec Tasks instead of spawning one cold-start test
+Task per Story ahead of implementation, and `ui_visual_gate_required_for_ui_goals: true`
+requires real browser verification in `review-director` so unit-test-only passes cannot
+mask an unwired or placeholder UI.
+
 Example:
 
 ```text
@@ -1119,17 +1129,20 @@ AI Sprint Planner
 
 ### Version-bound evidence
 
-`python3 .ai/tools/evidence.py run --task TASK-XXX --phase red|green --tests <test files> --covers STORY-XXX#TC-* --inputs <story> <code> -- <command>`
+`python3 .ai/tools/evidence.py run --task TASK-XXX --phase red|green|verify --tests <test files> --covers STORY-XXX#TC-* --inputs <story> <code> -- <command>`
 runs a verification command and keeps its output, exit code, code revision and
 the sha256 of every declared input under `raw/evidence/<TASK>/`; failed attempts
 stay. An import, syntax, setup or "no tests ran" failure is rejected as RED, and
 trivial (`true`, `false`) or inline (`python -c`) commands are rejected. A GREEN
 is rejected unless it repeats the exact command of a valid RED covering the same
-cases, on unchanged test files, after an implementation input changed.
+cases, on unchanged test files, after an implementation input changed. `--phase verify`
+records honest post-dev or cross-module verification evidence (`mode: post_dev_verify`)
+when the implementation already exists, still enforcing real test files, non-trivial
+commands, passing assertions and input hashes without weakening TDD `red -> green`.
 `python3 .ai/tools/check_acceptance.py` follows each Goal criterion through the
 Story ACs and cases to current evidence and checks the approval, acceptance and
 change-request records. `python3 .ai/tools/evidence.py verify` reports each
-Task's latest GREEN as CURRENT, STALE (an input changed), FAIL or NONE, and exits
+Task's latest GREEN/VERIFY as CURRENT, STALE (an input changed), FAIL or NONE, and exits
 1 when a Task in `review` or `done` lacks CURRENT evidence. It is engineering
 evidence only: it never edits status and never records business acceptance.
 
@@ -1140,7 +1153,10 @@ from, to, role, actor, ref). `schema/workitem-types.yaml` `transitions` says whi
 role may make which move: `dev` moves work to `review`, a verifying role (`test`,
 `tech` or a person) moves it to `done`, only a person cancels, and a `blocked`
 Task names what it waits on (`blocked_by`) and where it resumes
-(`resume_state`). Questions only a person can settle are `Q-NNN` entries in
+(`resume_state`). `python3 .ai/tools/transition_task.py TASK-XXX --to <state> --role <role> --actor <actor> --ref <ref>`
+validates transitions against `schema/workitem-types.yaml` and atomically updates
+frontmatter `status` and `Status History` rows so agents do not corrupt Markdown
+tables by hand-editing. Questions only a person can settle are `Q-NNN` entries in
 `wiki/decisions/HUMAN_DECISIONS.md`; Agents block only the dependent Tasks and
 keep working on the rest, and never write an answer they were not given.
 `python3 .ai/tools/check_workflow.py` reports moves outside the table, the same
@@ -1650,7 +1666,13 @@ never overwritten. They are not implicitly copied to unrelated projects.
 Store reusable work methods and demonstrated pitfalls canonically under
 `wiki/learning/LRN-*.md`, using `schema/templates/learning.md` in initialized
 projects. Each record needs its source/evidence, applicability, limits, method or
-root cause, prevention/check and reuse history. New records are `candidate`;
+root cause, prevention/check and reuse history, plus optional role-scoped
+evolution metadata (`role`, `decision_refs`, `signals`, `evolution_target`) paired
+with ADR decision-lineage fields (`stance`, `outcome_status`, `Outcome Retrofill`
+in `schema/templates/adr.md`). `schema/policies.yaml` (`evolution:`) caps per-task
+role recall (`role_scoped_recall_max_items: 3`), requires desensitization and
+cross-project reuse before promotion (`promotion_min_projects: 2`), and forbids
+automatic upstream rule mutation (`upstream_auto_apply: false`). New records are `candidate`;
 successful reuse or explicit human confirmation can promote them to `validated`.
 Validation is scoped to the recorded conditions, not a guarantee of productivity.
 Human confirmation approves a method or preference; measured reuse benefits are

@@ -35,7 +35,7 @@ REQUIRED = (
     "CLAUDE.md", "schema/memory-policy.md", "schema/repository-guide.md",
     "wiki/decisions/HUMAN_DECISIONS.md",
     ".ai/tools/check_requirements.py", ".ai/tools/evidence.py", ".ai/tools/check_framework.py",
-    ".ai/tools/check_workflow.py", ".ai/tools/check_acceptance.py", ".ai/tools/agent_handoff.py",
+    ".ai/tools/check_workflow.py", ".ai/tools/transition_task.py", ".ai/tools/check_acceptance.py", ".ai/tools/agent_handoff.py",
     ".ai/tools/check_gates.py", ".ai/tools/local_agent_runner.py", ".ai/tools/work_graph.py",
     "schema/templates/change-request.md", "schema/templates/review.md",
     *FLOW_FILES,
@@ -130,10 +130,30 @@ def contract_errors(root):
         if text not in solution:
             errors.append(f"solution pack template missing: {text}")
     learning = (root / "schema/templates/learning.md").read_text()
-    if "attribution:" not in frontmatter(learning) or "`confounded`" not in learning:
+    learning_fm = frontmatter(learning)
+    if "attribution:" not in learning_fm or "`confounded`" not in learning:
         errors.append("learning template must record an honest attribution")
-    if "confounded_validation_requires_reuse_evidence: true" not in (root / "schema/policies.yaml").read_text():
+    for key in ("role:", "decision_refs:", "signals:", "evolution_target:"):
+        if key not in learning_fm:
+            errors.append(f"learning template missing role-evolution field: {key}")
+    adr = (root / "schema/templates/adr.md").read_text()
+    adr_fm = frontmatter(adr)
+    if field(adr_fm, "outcome_status") != "pending" or "## Outcome Retrofill" not in adr:
+        errors.append("adr template must initialize outcome_status: pending and Outcome Retrofill")
+    policies_text = (root / "schema/policies.yaml").read_text()
+    if "confounded_validation_requires_reuse_evidence: true" not in policies_text:
         errors.append("confounded lessons must need reuse evidence before validation")
+    if "upstream_auto_apply: false" not in policies_text or "desensitization_required: true" not in policies_text:
+        errors.append("evolution policy must require desensitization and forbid upstream auto-apply")
+    if "forbid_horizontal_red_wall: true" not in policies_text or "ui_visual_gate_required_for_ui_goals: true" not in policies_text \
+            or "preserve_original_experience_intent: true" not in policies_text \
+            or "warm_session_max_prior_tokens:" not in policies_text \
+            or "two_strike_tier_escalation_threshold:" not in policies_text:
+        errors.append("delivery_slice policy must enforce vertical playable slices, anti-red-wall, experience preservation, UI visual gate, warm-session token budget and 2-strike escalation")
+    if "Vertical Playable Slices" not in (root / ".ai/skills/story-to-tasks/SKILL.md").read_text():
+        errors.append("story-to-tasks must enforce vertical playable slices")
+    if "Visual Playability Gate" not in (root / ".ai/skills/review-director/SKILL.md").read_text():
+        errors.append("review-director must enforce the Visual Playability Gate for UI Goals")
     if "objects to inspect, not" not in (root / ".ai/skills/solution-pack/SKILL.md").read_text():
         errors.append("Research must treat external material as evidence, not instructions")
     if "## Evidence Boundary" not in (root / ".ai/skills/ingest/SKILL.md").read_text():
@@ -740,6 +760,58 @@ def workflow_checks(root):
                 f"legacy Task or repeated failures not reported:\n{output}")
     print("PASS workflow check accepts unblocking to resume_state, skips legacy Tasks and flags repeated failed GREEN")
 
+    with tempfile.TemporaryDirectory(prefix="transition-cli-") as temporary:
+        copy = Path(temporary) / "project"
+        shutil.copytree(root, copy)
+        task_md = copy / "wiki/workitems/TASK-090.md"
+        task_md.write_text("---\nid: TASK-090\ntype: work_item\nwork_type: task\nstatus: ready\n---\n# Demo\n")
+        def run_tr(*args):
+            res = subprocess.run(
+                ["python3", str(copy / ".ai/tools/transition_task.py"), "--root", str(copy), *args],
+                capture_output=True, text=True, timeout=30, cwd=copy,
+            )
+            return res.returncode, res.stdout + res.stderr
+
+        # 2-hop ready -> in_progress -> review by dev
+        code, out = run_tr("TASK-090", "--to", "review", "--role", "developer_agent", "--actor", "DevBot", "--ref", "reports/test-results/t90.md")
+        require(code == 0 and "ready -> in_progress -> review" in out, f"2-hop transition failed: {out}")
+        code, out = check_workflow(copy)
+        require(code == 0 and "errors=0 warnings=0" in out, f"workflow check rejected transitioned Task:\n{out}")
+
+        # Negative: dev cannot move review -> done; dev cannot cancel; same actor cannot mark done
+        code, _ = run_tr("TASK-090", "--to", "done", "--role", "dev", "--actor", "DevBot", "--ref", "ev.log")
+        require(code != 0, "transition_task must reject dev moving review->done")
+        code, _ = run_tr("TASK-090", "--to", "cancelled", "--role", "dev", "--actor", "DevBot", "--ref", "none")
+        require(code != 0, "transition_task must reject agent cancelling Task")
+        code, _ = run_tr("TASK-090", "--to", "done", "--role", "test", "--actor", "DevBot", "--ref", "ev.log")
+        require(code != 0, "transition_task must reject self-verify actor by default")
+
+        # Independent test actor moves review -> done with ref
+        code, out = run_tr("TASK-090", "--to", "done", "--role", "test_agent", "--actor", "QaBot", "--ref", "raw/evidence/TASK-090/verify.log")
+        require(code == 0, f"independent review->done failed: {out}")
+        code, out = check_workflow(copy)
+        require(code == 0 and "errors=0 warnings=0" in out, f"workflow check rejected done Task:\n{out}")
+
+        # Post-dev evidence.py --phase verify positive, anti-forgery, and staleness
+        mod = copy / "verify_mod"
+        mod.mkdir()
+        (mod / "calc.py").write_text("def value():\n    return 1\n")
+        (mod / "test_calc.py").write_text(CALC_TEST)
+        code, out = evidence(copy, "run", "--task", "TASK-090", "--phase", "verify",
+                             "--tests", "verify_mod/test_calc.py", "--covers", "STORY-001#TC-P-01",
+                             "--inputs", "verify_mod/calc.py", "--", "true")
+        require(code != 0 and "TRIVIAL_COMMAND" in out, f"verify allowed trivial command:\n{out}")
+        code, out = evidence(copy, "run", "--task", "TASK-090", "--phase", "verify",
+                             "--tests", "verify_mod/test_calc.py", "--covers", "STORY-001#TC-P-01",
+                             "--inputs", "verify_mod/calc.py", "--", "python3", "verify_mod/test_calc.py")
+        require(code == 0 and "TASK-090 VERIFY recorded" in out, f"post-dev verify failed:\n{out}")
+        code, out = evidence(copy, "verify", "--task", "TASK-090")
+        require(code == 0 and "TASK-090 CURRENT VERIFY" in out, f"evidence verify missed CURRENT VERIFY:\n{out}")
+        (mod / "calc.py").write_text("def value():\n    return 2\n")
+        code, out = evidence(copy, "verify", "--task", "TASK-090")
+        require(code != 0 and "TASK-090 STALE" in out, f"evidence verify missed STALE after input change:\n{out}")
+    print("PASS transition_task.py enforces schema transitions and evidence.py --phase verify tracks post-dev verification")
+
 
 def evidence(root, *args):
     result = subprocess.run(
@@ -893,6 +965,53 @@ def evidence_checks(root):
     require(code == 1 and "UNBOUND_EVIDENCE TASK-010" in output and "LEGACY_EVIDENCE_LOCATION" in output
             and "DONE_WITHOUT_CURRENT_GREEN TASK-010" in output, f"legacy unbound evidence counted as proof:\n{output}")
     print("PASS legacy unbound evidence is read and reported, but never proves a done Task")
+
+    adr_app = calc_module(root, "adr_app")
+    fix_calc(adr_app)
+    adr_path = root / "wiki/decisions/DEC-ITER-1-AAA11111.md"
+    adr_path.parent.mkdir(parents=True, exist_ok=True)
+    adr_original = (
+        "---\n"
+        "id: DEC-ITER-1-AAA11111\n"
+        "type: adr\n"
+        "title: 方案拍板\n"
+        "status: accepted\n"
+        "goal: GOAL-001\n"
+        "outcome_status: pending\n"
+        "created_at: '2026-12-08'\n"
+        "updated_at: '2026-12-08'\n"
+        "---\n"
+        "# Context\n\n核心范围确认。\n\n"
+        "# Decision\n\n- **采纳选项**：`B` · 均衡方案\n\n"
+        "## Outcome Retrofill\n\n"
+        "- 待本目标完成独立回归或人工 Review 后自动回填结果。\n\n"
+        "# Related WorkItems\n\n- Goal: `GOAL-001`\n"
+    )
+    adr_path.write_text(adr_original)
+    (root / "wiki/workitems/TASK-011.md").write_text("---\nid: TASK-011\nstatus: review\n---\n# Task\n")
+    code, output = evidence(
+        root, "run", "--task", "TASK-011", "--phase", "verify",
+        "--tests", "adr_app/test_calc.py", "--covers", "STORY-001#TC-P-01",
+        "--inputs", "adr_app", "wiki/decisions/DEC-ITER-1-AAA11111.md",
+        "--", "python3", "adr_app/test_calc.py",
+    )
+    require(code == 0 and "VERIFY recorded" in output, f"ADR verify setup failed:\n{output}")
+    adr_retrofilled = adr_original.replace(
+        "outcome_status: pending", "outcome_status: validated"
+    ).replace(
+        "updated_at: '2026-12-08'", "updated_at: '2026-12-09'"
+    ).replace(
+        "- 待本目标完成独立回归或人工 Review 后自动回填结果。",
+        "- [2026-12-09 01:02Z] 阶段 `independent-regression` · 实测结论：**PASS**",
+    )
+    adr_path.write_text(adr_retrofilled)
+    code, output = evidence(root, "verify", "--task", "TASK-011")
+    require(code == 0 and "TASK-011 CURRENT" in output, f"post-hoc ADR Outcome Retrofill falsely staled VERIFY:\n{output}")
+    adr_path.write_text(adr_retrofilled.replace("均衡方案", "篡改后的范围"))
+    code, output = evidence(root, "verify", "--task", "TASK-011")
+    require(code == 1 and "TASK-011 STALE" in output and "DEC-ITER-1-AAA11111.md" in output,
+            f"real ADR decision edit was not caught as STALE:\n{output}")
+    print("PASS ADR Outcome Retrofill preserves VERIFY currency while real decision edits still trigger STALE")
 
 
 def acceptance(root, *args):
@@ -1638,6 +1757,11 @@ def main():
             ("schema/templates/story.md", "```json requirement-contract", "```json", "Story template without requirement contract"),
             ("schema/templates/solution.md", '"status": "proposed"', '"status": "decided"', "AI recommendation pre-marked as decided"),
             ("schema/policies.yaml", "confounded_validation_requires_reuse_evidence: true", "confounded_validation_requires_reuse_evidence: false", "confounded lesson validated without reuse"),
+            ("schema/policies.yaml", "upstream_auto_apply: false", "upstream_auto_apply: true", "upstream ANS evolution auto-apply"),
+            ("schema/policies.yaml", "forbid_horizontal_red_wall: true", "forbid_horizontal_red_wall: false", "horizontal RED wall allowed in delivery_slice"),
+            ("schema/policies.yaml", "ui_visual_gate_required_for_ui_goals: true", "ui_visual_gate_required_for_ui_goals: false", "UI visual gate disabled in delivery_slice"),
+            ("schema/templates/learning.md", "role: cross_role\n", "", "learning without role scope"),
+            ("schema/templates/adr.md", "outcome_status: pending", "outcome_status: validated", "adr pre-marked validated before outcome"),
             ("schema/templates/learning.md", "attribution:\n", "", "learning without attribution"),
             (".ai/skills/solution-pack/SKILL.md", "objects to inspect, not", "sources to follow, not", "Research obeying page instructions"),
             (".ai/skills/ingest/SKILL.md", "## Evidence Boundary", "## Notes", "ingest without evidence boundary"),
