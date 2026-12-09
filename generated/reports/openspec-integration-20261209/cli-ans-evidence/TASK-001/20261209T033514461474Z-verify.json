@@ -1,0 +1,76 @@
+{
+  "task": "TASK-001",
+  "phase": "verify",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "examples.report_subscription.tests.test_service"
+  ],
+  "covers": [
+    "STORY-001#TC-P-01",
+    "STORY-001#TC-N-01"
+  ],
+  "openspec_inputs": [
+    "openspec/changes/bind-report-request/.openspec.yaml",
+    "openspec/changes/bind-report-request/design.md",
+    "openspec/changes/bind-report-request/proposal.md",
+    "openspec/changes/bind-report-request/specs/report-requests/spec.md",
+    "openspec/config.yaml",
+    "wiki/workitems/STORY-001.md"
+  ],
+  "mode": "post_dev_verify",
+  "started_at": "2026-12-09T03:35:14.461474+00:00",
+  "exit_code": 0,
+  "result": "PASS",
+  "valid": true,
+  "problems": [],
+  "log": "raw/evidence/TASK-001/20261209T033514461474Z-verify.log",
+  "revision": {
+    "vcs": "none"
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16"
+  },
+  "tests": [
+    {
+      "path": "examples/report_subscription/tests/test_service.py",
+      "sha256": "2d4491660fe8b73cedae86a5c5b791f4bb310604e48efa4df2cd0a86b8ccd2b4"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "examples/report_subscription/service.py",
+      "sha256": "1ec3ac99711e2b477740695cba642fc316afd16bdb3aea2268ff4ba70a15a31e"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/.openspec.yaml",
+      "sha256": "3aedff79674c9d25f77786878c91eca86ba6768c2bc62f69277d42d2aadc2c27"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/design.md",
+      "sha256": "a4cd2481e41cab269e0d8aec919ce5157ac592dff9af34eec0403ee886c8f63d"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/proposal.md",
+      "sha256": "42070828e0c3ea7c39b7c3bbeb5b98bbc100a14ab31b7febf5de678a4de0cd0f"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/specs/report-requests/spec.md",
+      "sha256": "e9fc0d8c5b201c649c7efa8f30e9ee7f3b3fa0ed7df61025f0368df5a07db8bd"
+    },
+    {
+      "path": "openspec/config.yaml",
+      "sha256": "f0082e9c22e8ce1d611c0f3b4d4915ce445e7ff2553cda6b713b6c25f390984c"
+    },
+    {
+      "path": "wiki/workitems/STORY-001.md",
+      "sha256": "4270176fb8bbe5090fcea4ea0fe617578d3f68c50e85223a71f9fc0c597c1677"
+    },
+    {
+      "path": "examples/report_subscription/tests/test_service.py",
+      "sha256": "2d4491660fe8b73cedae86a5c5b791f4bb310604e48efa4df2cd0a86b8ccd2b4"
+    }
+  ]
+}

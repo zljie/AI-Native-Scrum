@@ -1,0 +1,106 @@
+{
+  "kind": "actual-upstream-cli-isolated-integration",
+  "status": "PASS",
+  "authenticated_host": "NOT_RUN",
+  "native_spawn_agent": "NOT_RUN",
+  "deployment": "NOT_RUN",
+  "business_acceptance": "NOT_RUN",
+  "measured_benefit": "NOT_RUN",
+  "upstream_version": "2.3.0",
+  "fixture": "existing-report-subscription",
+  "actual_service_tests": 7,
+  "source_hashes_at_verification": [
+    {
+      "path": "examples/report_subscription/service.py",
+      "sha256": "1ec3ac99711e2b477740695cba642fc316afd16bdb3aea2268ff4ba70a15a31e"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/.openspec.yaml",
+      "sha256": "3aedff79674c9d25f77786878c91eca86ba6768c2bc62f69277d42d2aadc2c27"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/design.md",
+      "sha256": "a4cd2481e41cab269e0d8aec919ce5157ac592dff9af34eec0403ee886c8f63d"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/proposal.md",
+      "sha256": "42070828e0c3ea7c39b7c3bbeb5b98bbc100a14ab31b7febf5de678a4de0cd0f"
+    },
+    {
+      "path": "openspec/changes/bind-report-request/specs/report-requests/spec.md",
+      "sha256": "e9fc0d8c5b201c649c7efa8f30e9ee7f3b3fa0ed7df61025f0368df5a07db8bd"
+    },
+    {
+      "path": "openspec/config.yaml",
+      "sha256": "f0082e9c22e8ce1d611c0f3b4d4915ce445e7ff2553cda6b713b6c25f390984c"
+    },
+    {
+      "path": "wiki/workitems/STORY-001.md",
+      "sha256": "4270176fb8bbe5090fcea4ea0fe617578d3f68c50e85223a71f9fc0c597c1677"
+    },
+    {
+      "path": "examples/report_subscription/tests/test_service.py",
+      "sha256": "2d4491660fe8b73cedae86a5c5b791f4bb310604e48efa4df2cd0a86b8ccd2b4"
+    }
+  ],
+  "ans_source": {
+    "git_commit": "61ee06a306b541db84a761b956016dad17bd0ab6",
+    "git_commit_at_end": "61ee06a306b541db84a761b956016dad17bd0ab6",
+    "git_dirty": false,
+    "git_dirty_at_start": false,
+    "git_dirty_at_end": false,
+    "sha256": {
+      "initdir.sh": "7fd47c94527db81b97feda50925fb13b4d0f26f9d51b23fd20d37cf901fa462d",
+      "00_AI_WARMUP.md": "5e3fb68fafa228b4b6aef3e99a9aebacb94855df25008a6fbbfd204703279fba",
+      "collaboration/openspec_binding.py": "3898d2f0638c39f037f95e7038317f6975b84f174b741b76271f3e26b6ec10e4",
+      "collaboration/openspec_bridge.py": "50c3df3e341a565128ec4336cf190e5a3d336a0f2a61f6925f2f9318c504107b",
+      "collaboration/project_context.py": "c2f875d1ea3217646efd09357177829f189223532907528aaa086774524ef72d",
+      "collaboration/agent_collaboration.py": "52e27337011d21ee5ecf4dff9cce96cc5a020e525045a372447d72dd874ed1a8",
+      "collaboration/embed.py": "c083ad5b9b023e1b8eff2928bb0590d428c3d9fd63b6cbacd16878f66ed3fade",
+      "collaboration/openspec_skill.md": "0d3e3d07d8646655fe8427cd7a1f388e2ed9a067829d7ec23824145469b3aef8",
+      "collaboration/test_openspec_binding.py": "a056d1bf144a5c2b2383ebbba1108cd013b3d471dda689e539fad8319b7a5543",
+      "collaboration/test_openspec_integration.py": "b793a3499e31ad4c17daa4de09f31bae01ec8a0a3cdaf43ac308115924568ed8",
+      "docs/openspec-integration.md": "f1f8b5bf74aa5ce3f4dcb6eac2ea160dcf32ff100c439a4872d94cf5f14e4c49",
+      "scripts/check_bootstrap.py": "4588f2e600cb523aa123631a9e6dc32d597c9be287109d0dabc7eb1afc0f2285",
+      "scripts/openspec_fixture.py": "b4b4ef1b22afbfbb756104d3e81ea607c38d6eca3346f25260c7402ce7495b01",
+      "scripts/check_openspec_cli.py": "e28ad9b543ce531359f2324fdc5feac6c502d6ea797a06404e52aa330c5b7f72",
+      "examples/report_subscription/__init__.py": "b5c0fdc1eab43e506be67211925c4e94e236282df0870bb19531a96333752668",
+      "examples/report_subscription/service.py": "1ec3ac99711e2b477740695cba642fc316afd16bdb3aea2268ff4ba70a15a31e",
+      "examples/report_subscription/cli.py": "7d2b12402e0cfe9be435ec598eb3d4c36feacfbf1e36c1a431405dacb494f46b",
+      "examples/report_subscription/tests/test_service.py": "2d4491660fe8b73cedae86a5c5b791f4bb310604e48efa4df2cd0a86b8ccd2b4",
+      "examples/report_subscription/scenarios/feature.json": "be7e3f53d8cdaf91624ab83944f945e63e3b21f63a8665efe0f5bc9854376cf1",
+      "examples/report_subscription/scenarios/bugfix.json": "04294b561cb5663376b39f0feeb992cdf194ef16ae3ffeca473a9f066c7e3224",
+      "examples/report_subscription/scenarios/change_request.json": "1c2be5a09f7f6e486161a99e9ce212197bd3fb59c379808675deeca0965e675c",
+      "examples/openspec-integration/toolchain/package.json": "b0959e4a8661edf2c1aa9b959e3f570a735c9e15b15d414e4e32101d7cffd617",
+      "examples/openspec-integration/toolchain/package-lock.json": "d5d744887cf5a04ceed00fe032d0ba45effe75ff10291b8fd0eb235875aacc47"
+    },
+    "changed_during_run": [],
+    "changed_sha256_at_end": {}
+  },
+  "checks": [
+    "empty project is not a completed change",
+    "missing change preserves upstream error",
+    "zero exit does not hide blocked apply",
+    "ANS bridge reports blocked upstream state",
+    "real upstream strict validation passes the selected change",
+    "v2.3.0 JSON paths and task locations are understood",
+    "installed ANS bridge consumes the real upstream CLI without granting authority",
+    "ANS resolves AC and TC without duplicated Story prose",
+    "all_done cannot create ANS execution evidence or business acceptance",
+    "existing Context Pack request includes specification and config versions",
+    "existing Context Pack is current without authorizing dispatch",
+    "existing service tests produce actual VERIFY evidence",
+    "evidence automatically hashes selected OpenSpec sources",
+    "current evidence remains distinct from human acceptance",
+    "specification drift invalidates both existing evidence and Context Pack",
+    "done cannot override stale specification evidence",
+    "artifact existence cannot substitute for strict spec validation",
+    "bootstrap upgrade preserves project specifications and customizations",
+    "archiving cannot keep old active-change bindings current",
+    "archive leaves ANS Task and Goal authority unchanged",
+    "explicit archive binding resolves the existing requirement contract",
+    "explicit archive rebind plus fresh verification restores CURRENT",
+    "archive recovery preserves prior evidence and never accepts the Goal"
+  ],
+  "command_count": 43
+}

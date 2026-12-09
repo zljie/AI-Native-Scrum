@@ -30,10 +30,10 @@ permission changes, or modification of unrelated project customizations.
 
 | Work item | Deliverable | Acceptance | State |
 |---|---|---|---|
-| OS-01 | Optional source resolver and upstream CLI integration | AC-01, AC-02, AC-06 | implemented; final compatibility rerun pending |
-| OS-02 | Existing requirement, Context Pack and evidence integration | AC-02, AC-03, AC-04 | implemented; 44 targeted tests PASS |
-| OS-03 | Bootstrap/upgrade support, concise activation guide and example | AC-01, AC-05 | implemented; bootstrap and UI contracts PASS |
-| OS-04 | Independent QA/Review, CI evidence and PR | AC-06, AC-07 | independent review PASS; delivery in_progress |
+| OS-01 | Optional source resolver and upstream CLI integration | AC-01, AC-02, AC-06 | complete; real CLI 43 commands / 23 checks PASS |
+| OS-02 | Existing requirement, Context Pack and evidence integration | AC-02, AC-03, AC-04 | complete; 44 targeted tests and 159 collaboration tests PASS |
+| OS-03 | Bootstrap/upgrade support, concise activation guide and example | AC-01, AC-05 | complete; bootstrap and UI contracts PASS |
+| OS-04 | Independent QA/Review, CI evidence and PR | AC-06, AC-07 | local QA/Review complete; submission and current-head CI recorded in PR |
 
 Root coordinates and implements the existing-tool integration. Separate real
 collaboration agents perform architecture review and upstream CLI/QA work.
