@@ -159,6 +159,12 @@ def make_plan(root, context_ref, registry_ref, policy_ref):
         if (root / name).is_file(): baseline.append(name)
     anchor = fingerprint(root, list(dict.fromkeys(baseline)))
     source_hashes = fingerprint(root, list(dict.fromkeys(c['inputs'] + [p for names in c['signal_evidence'].values() for p in names])))
+    from project_context import ContextError, bound_story_inputs
+    try:
+        required_sources = bound_story_inputs(root, c['task_ref'], c['story_ref'])
+        require(set(required_sources) <= set(anchor) | set(source_hashes), 'OPENSPEC_CONTEXT_INPUTS_MISSING')
+    except ContextError:
+        raise Fault('OPENSPEC_BINDING_INVALID') from None
     require(isinstance(c['scopes'], dict), 'SCOPES_REQUIRED')
     for scope in c['scopes'].values():
         require(isinstance(scope, list), 'SCOPES_REQUIRED')
@@ -319,6 +325,12 @@ class Engine:
     def freshness(self, s):
         require(current(self.root, s['anchors']), 'CONTEXT_DRIFT')
         require(current(self.root, s['source_hashes']), 'SOURCE_DRIFT')
+        from project_context import ContextError, bound_story_inputs
+        try:
+            required_sources = bound_story_inputs(self.root, s['task_ref'], s['story_ref'])
+            require(set(required_sources) <= set(s['anchors']) | set(s['source_hashes']), 'OPENSPEC_SOURCE_DRIFT')
+        except ContextError:
+            raise Fault('OPENSPEC_BINDING_INVALID') from None
 
     def dependency_handoffs(self, s, name):
         latest = []

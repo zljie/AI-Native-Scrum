@@ -85,8 +85,32 @@ def fingerprint(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def bound_story_inputs(root: Path, task_ref: str, story_ref=None) -> list[str]:
+    """Current opt-in specification dependencies, including newly added config.
+
+    Reuse the resolver rather than introducing a second manifest. Legacy tasks
+    have no extra dependencies; callers still hash the explicit source files.
+    """
+    sys.dont_write_bytecode = True
+    from openspec_binding import OpenSpecBindingError, evidence_inputs, header_field
+    try:
+        task_id = header_field(safe_path(root, task_ref).read_text(encoding="utf-8"), "id")
+        covers = []
+        if story_ref:
+            story_id = header_field(safe_path(root, story_ref).read_text(encoding="utf-8"), "id")
+            if story_id:
+                covers.append(story_id + "#binding")
+        return evidence_inputs(root, task_id, covers) if task_id or covers else []
+    except OpenSpecBindingError as exc:
+        fail(str(exc))
+
+
 def snapshot(root: Path, spec_ref: str) -> dict:
     spec = load_spec(root, spec_ref)
+    required = set(bound_story_inputs(root, spec["task_ref"]))
+    supplied = {name for names in spec["sources"].values() for name in names}
+    if required - supplied:
+        fail("OPENSPEC_CONTEXT_INPUTS_MISSING: " + ", ".join(sorted(required - supplied)))
     sources = {}
     for category in CATEGORIES:
         sources[category] = [
@@ -158,6 +182,12 @@ def validate(root: Path, pack: dict) -> dict:
             if [item["ref"] for item in sources[category]] != spec["sources"][category]:
                 fail("PACK_SOURCE_MISMATCH")
     changed = []
+    # A source introduced after the pack was built is not present in its old
+    # hashes. Re-resolve the bound Story so a newly effective config cannot hide.
+    try:
+        changed.extend(sorted(set(bound_story_inputs(root, identity[2])) - set(refs)))
+    except (ContextError, OSError, UnicodeError):
+        changed.append(identity[2])
     for name, expected_hash in refs.items():
         if not isinstance(expected_hash, str) or not SHA.fullmatch(expected_hash):
             fail("PACK_DIGEST")
@@ -172,7 +202,7 @@ def validate(root: Path, pack: dict) -> dict:
         elif name in sizes and path.stat().st_size != sizes[name]:
             fail("PACK_SIZE_MISMATCH")
     return {"schema": "project-context-check/v1", "current": not changed,
-            "changed_refs": changed, "checked_files": len(refs),
+            "changed_refs": list(dict.fromkeys(changed)), "checked_files": len(refs),
             "delegation_authorized": False}
 
 
