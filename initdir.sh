@@ -14791,6 +14791,14 @@ def variants(value, document):
         if not isinstance(node, dict) or depth > 20 or id(node) in seen:
             continue
         seen.add(id(node))
+        # We can unwrap a single conjunct. Multiple conjuncts may restrict
+        # each other, so inspecting one in isolation cannot prove support.
+        if 'allOf' in node:
+            group = node['allOf']
+            if (isinstance(group, list) and len(group) == 1
+                    and set(node) <= {'allOf', 'title', 'description', '$comment'}):
+                pending.append((group[0], depth + 1))
+            continue
         ref = node.get('$ref')
         if ref is not None:
             if not isinstance(ref, str) or not ref.startswith('#/'):
@@ -14802,8 +14810,8 @@ def variants(value, document):
             except (KeyError, TypeError):
                 continue
             pending.append((target, depth + 1))
-        elif any(key in node for key in ('oneOf', 'anyOf', 'allOf')):
-            for key in ('oneOf', 'anyOf', 'allOf'):
+        elif any(key in node for key in ('oneOf', 'anyOf')):
+            for key in ('oneOf', 'anyOf'):
                 for branch in node.get(key, []):
                     pending.append((branch, depth + 1))
         else:
@@ -14811,7 +14819,11 @@ def variants(value, document):
 
 
 def declares(value, expected):
-    return isinstance(value, dict) and (value.get('const') == expected or expected in value.get('enum', []))
+    if not isinstance(value, dict) or value.get('const', expected) != expected:
+        return False
+    if 'enum' in value:
+        return isinstance(value['enum'], list) and expected in value['enum']
+    return 'const' in value
 
 
 def assess(document):
