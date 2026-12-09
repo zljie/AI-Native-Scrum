@@ -38,6 +38,23 @@ class HostContractTests(unittest.TestCase):
         for ref in ('#/properties/sandboxPolicy', 'https://example.invalid/schema'):
             self.assertFalse(assess({'properties': {'sandboxPolicy': {'$ref': ref}}})['restricted_read_declared'])
 
+    def test_allof_cannot_prove_support_from_one_conjunct(self):
+        schema = self.schema()
+        policy = schema['properties']['sandboxPolicy']
+        schema['properties']['sandboxPolicy'] = {'allOf': [policy]}
+        self.assertTrue(assess(schema)['restricted_read_declared'])
+        schema['properties']['sandboxPolicy']['allOf'].append(
+            {'properties': {'type': {'const': 'workspaceWrite'}}})
+        self.assertFalse(assess(schema)['restricted_read_declared'])
+
+    def test_malformed_enum_and_contradictory_const_do_not_declare_access(self):
+        schema = self.schema()
+        fields = schema['properties']['sandboxPolicy']['oneOf'][0]['properties']['access']['properties']
+        for declaration in ({'enum': 'unrestricted'}, {'const': 'fullAccess', 'enum': ['restricted']}):
+            with self.subTest(declaration=declaration):
+                fields['type'] = declaration
+                self.assertFalse(assess(schema)['restricted_read_declared'])
+
     def test_cli_failure_is_safe_and_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'schema.json'
