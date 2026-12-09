@@ -1,0 +1,4 @@
+interface:
+  display_name: "ANS Lead｜目标到研发闭环"
+  short_description: "主聊天协调导演、产品、架构与交付角色，按授权推进验证、返工和复盘"
+  default_prompt: "使用 $ans-lead 处理当前项目的目标：先明确本轮只规划还是按已有授权推进研发，再协调真实角色，回收同版产物并给出验收证据、未完成项和下一步。"

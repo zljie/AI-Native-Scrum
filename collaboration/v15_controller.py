@@ -8,6 +8,7 @@ never turns fixture runs into live child-agent evidence.
 from __future__ import annotations
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -27,9 +28,29 @@ def capabilities():
         "native_spawn_agent_supported": False,
         "native_spawn_agent_claim": "not_observed",
         "native_spawn_agent_candidate": "opt_in_host_event_verified_no_implicit_fallback",
+        "codex_app_server_authentication": "not_checked_by_capabilities",
+        "native_tool_discovery": "NOT_RUN",
+        "sandbox_requirement": "read_only_restricted_roots_no_fallback",
+        "host_protocol_compatibility": "UNVERIFIED",
         "authorization_granted": False,
         "business_accepted": False,
     }
+
+
+_SAFE_RUNTIME_DIAGNOSTIC = re.compile(
+    r"RUNTIME_(?:REJECTED_(?:INITIALIZE|THREAD_START|TURN_START)_(?:"
+    r"INVALID_REQUEST|METHOD_NOT_FOUND|INVALID_PARAMS|INTERNAL_ERROR|OTHER)"
+    r"|(?:DISCONNECTED|TIMEOUT)_(?:INITIALIZE|THREAD_START|TURN_START|TURN_STREAM)"
+    r"|UNMATCHED_RPC_ERROR)"
+)
+
+
+def diagnostic_message(error):
+    """Expose only adapter-owned reason codes, never server response text."""
+    reason = str(error)
+    if _SAFE_RUNTIME_DIAGNOSTIC.fullmatch(reason):
+        return "V15_CONTROLLER_ERROR: " + reason
+    return "V15_CONTROLLER_ERROR: authorization, context, runtime or execution boundary"
 
 
 def release_assessment(engine: Engine):
@@ -81,13 +102,15 @@ def validate_replan(root: Path, context: dict, previous_run_id: str):
             "REPLAN_NEW_CONFIRMATION_REQUIRED")
     return previous_run_id
 
-def start_plan(root, request_ref, context_out, previous_run_id=None):
-    context, proposed = activation(root, request_ref)
+def start_plan(root, request_ref, context_out, previous_run_id=None,
+               registry_ref="schema/collaboration/registry.json",
+               policy_ref="schema/collaboration/policy.json"):
+    context, proposed = activation(root, request_ref, registry_ref, policy_ref)
     if previous_run_id is not None:
         validate_replan(root, context, previous_run_id)
     write_once(root, context_out, context)
     engine = Engine(root, context["run_id"])
-    result = engine.create(context_out)
+    result = engine.create(context_out, registry_ref, policy_ref)
     if previous_run_id is not None:
         with engine.lock():
             state = engine.load()
@@ -109,6 +132,10 @@ def main(argv=None):
     start = cmds.add_parser("plan")
     start.add_argument("--request", required=True)
     start.add_argument("--context-out", required=True)
+    start.add_argument("--registry", default="schema/collaboration/registry.json",
+                       help="Explicit reviewed project registry; default unchanged")
+    start.add_argument("--policy", default="schema/collaboration/policy.json",
+                       help="Explicit reviewed project task policy; default unchanged")
     start.add_argument("--supersedes-run",
                        help="Explicitly link a new run to a drift-blocked prior run")
     cmds.add_parser("capabilities")
@@ -136,7 +163,8 @@ def main(argv=None):
             result = capabilities()
         elif args.command == "plan":
             result = start_plan(root, args.request, args.context_out,
-                                previous_run_id=args.supersedes_run)
+                                previous_run_id=args.supersedes_run,
+                                registry_ref=args.registry, policy_ref=args.policy)
         else:
             require(bool(args.run_id), "RUN_ID_REQUIRED")
             engine = Engine(root, args.run_id)
@@ -171,8 +199,8 @@ def main(argv=None):
         if args.command == "drive":
             return 0 if result["checks_passed"] else 1
         return 0
-    except (OSError, ValueError, Fault):
-        print("V15_CONTROLLER_ERROR: authorization, context, runtime or execution boundary", file=sys.stderr)
+    except (OSError, ValueError, Fault) as exc:
+        print(diagnostic_message(exc), file=sys.stderr)
         return 2
 
 

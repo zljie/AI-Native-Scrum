@@ -1,0 +1,12 @@
+test_bugfix_duplicate_or_mixed_case_does_not_create_another_subscription (test_service.ReportServiceTests.test_bugfix_duplicate_or_mixed_case_does_not_create_another_subscription) ... ok
+test_cli_provides_executable_business_workflow (test_service.ReportServiceTests.test_cli_provides_executable_business_workflow) ... ok
+test_feature_report_request_is_submitted_not_approved (test_service.ReportServiceTests.test_feature_report_request_is_submitted_not_approved) ... ok
+test_feature_subscription_persists_and_is_visible (test_service.ReportServiceTests.test_feature_subscription_persists_and_is_visible) ... ok
+test_invalid_user_and_unpublished_report_are_rejected (test_service.ReportServiceTests.test_invalid_user_and_unpublished_report_are_rejected) ... ok
+test_p0_scenarios_have_explicit_human_boundaries (test_service.ReportServiceTests.test_p0_scenarios_have_explicit_human_boundaries) ... ok
+test_request_requires_meaningful_description (test_service.ReportServiceTests.test_request_requires_meaningful_description) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.066s
+
+OK

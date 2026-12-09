@@ -1,0 +1,64 @@
+{
+  "kind": "historical_report_parser_checks_not_browser_execution",
+  "source_reports_date": "2026-12-03",
+  "results": [
+    {
+      "case": "clip",
+      "result": "PASS",
+      "kind": "historical_report_parser_check",
+      "observations": 2
+    },
+    {
+      "case": "mask",
+      "result": "PASS",
+      "kind": "historical_report_parser_check",
+      "observations": 2
+    },
+    {
+      "case": "fixed",
+      "result": "PASS",
+      "kind": "historical_report_parser_check",
+      "observations": 2
+    },
+    {
+      "case": "missing_popup_attachment",
+      "result": "REJECTED",
+      "reason": "one inline popup-hit observation is required"
+    },
+    {
+      "case": "wrong_viewport",
+      "result": "REJECTED",
+      "reason": "wrong or duplicate viewport"
+    },
+    {
+      "case": "clip_inside_scroll",
+      "result": "REJECTED",
+      "reason": "pointer is not beyond the clipping boundary"
+    },
+    {
+      "case": "wrong_modal_boundary",
+      "result": "REJECTED",
+      "reason": "wrong Portal/scroll/modal boundary"
+    },
+    {
+      "case": "unrelated_browser_failure",
+      "result": "REJECTED",
+      "reason": "failure was not the actual pointer assertion"
+    },
+    {
+      "case": "launch_exit_127",
+      "result": "REJECTED",
+      "reason": "unexpected browser command exit code"
+    },
+    {
+      "case": "bad.json",
+      "result": "REJECTED",
+      "command_exit_code": 1
+    },
+    {
+      "case": "absent.json",
+      "result": "REJECTED",
+      "command_exit_code": 1
+    }
+  ]
+}

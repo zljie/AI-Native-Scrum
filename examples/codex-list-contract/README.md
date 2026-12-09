@@ -37,3 +37,31 @@ npm test
 仓库只有在启用相应 Required Check / 分支规则后才会阻止不合规合并。此示例不修改仓库权限，也不声称已开启分支保护。
 
 机器可读摘要为 `test-results/contract-result.json`。只有全部浏览器测试实际执行通过且没有跳过时，摘要才记录四类成功检查；浏览器启动失败、测试缺失或失败都会输出失败状态。上层证据工具仍须绑定代码及规则版本，不能把摘要文件单独作为可信凭证。
+
+## 已有页面新增表单的改前取证
+
+`index.html?list=reports` 是改前目标，`index.html?list=archive` 是同布局参考。归档页有自己的标题、九条记录和通过原生 dialog 展示的详情。两页复用现有列表、主题作用域和详情容器。`npm run test:before` 分别打开两条真实 file URL，在 1280×800 和 390×844 检查布局、列顺序、搜索和分页，并在参考页检查模态层、Portal 位置、继承的主题值与焦点恢复。改前源没有新增入口。
+
+改后样板由 `fixture.cjs` 从上述 HTML 生成到独立临时目录，只给报告页组装 `retrofit.js` 和 `retrofit.css` 的功能。打开原有表单容器后，选择浮层应挂在 dialog 内且位于滚动区以外。以下三次使用同一个测试命令。前两次预期退出 1，最后一次预期退出 0。每次运行前 Playwright 都会清理 test-results，需要保存日志或 trace 时应在下一次运行前另存。
+
+```sh
+export ANS_FORM_FAULT=clip   # 将选项挂在裁切滚动区内
+npm test -- tests/retrofit.spec.cjs
+export ANS_FORM_FAULT=mask   # 将选项挂在模态遮罩后
+npm test -- tests/retrofit.spec.cjs
+unset ANS_FORM_FAULT        # 对应实际修正的正常挂载位置
+npm test -- tests/retrofit.spec.cjs
+npm test
+```
+
+测试在选项的实际坐标发送指针点击，记录命中元素、挂载位置、滚动边界和最终选值。两档尺寸都检查焦点、Esc、关闭后恢复、失败保留输入、成功刷新、原列表区域与表头几何，以及参考页原有行为。它使用内存中的示例数据，服务端提交、真实项目设计系统和真实业务验收需在项目接入时另行检验。
+
+全套 `npm test` 产生三份主要结果。可在 Playwright 的 JSON 结果中查看每项用例的实际附件。
+
+| 文件 | 用途 |
+|---|---|
+| test-results/before-result.json | 只来自改前页面的浏览器观察，两条登记路由各自带来源及测试文件 SHA256 |
+| test-results/after-result.json | 改后两个登记页面和两档尺寸，记录表单行为及参考路由回归 |
+| test-results/contract-result.json | 原有单页列表证据入口的兼容报告 |
+
+以上报告属于隔离 fixture。获取实际项目路由、同布局已验收页面与真实主题、组件和表单挂载信息后，才能对目标业务页面执行同样的取证。
